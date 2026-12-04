@@ -7,7 +7,6 @@ import {
   query,
   serverTimestamp,
   setDoc,
-  updateDoc,
   where,
 } from 'firebase/firestore';
 import { CBTRunner } from './components/CBTRunner';
@@ -325,27 +324,29 @@ function AppContent() {
           const publicRef = doc(db, 'publicExams', ex.id);
           const publicSnap = await getDoc(publicRef);
           const payload = buildPublicExamData(ex);
-          if (!publicSnap.exists()) {
+          const needsSync =
+            !publicSnap.exists() ||
+            (() => {
+              const cur = publicSnap.data();
+              return (
+                cur.status !== payload.status ||
+                cur.showResultToStudent !== payload.showResultToStudent ||
+                Boolean(cur.showDiscussionToStudent) !== Boolean(payload.showDiscussionToStudent) ||
+                cur.requireToken !== payload.requireToken ||
+                cur.tokenHash !== payload.tokenHash ||
+                cur.title !== payload.title
+              );
+            })();
+
+          if (needsSync) {
+            const existingPubCreatedAt = publicSnap.exists()
+              ? publicSnap.data().createdAt ?? serverTimestamp()
+              : serverTimestamp();
             await setDoc(publicRef, {
               ...payload,
-              createdAt: serverTimestamp(),
+              createdAt: existingPubCreatedAt,
               updatedAt: serverTimestamp(),
             });
-          } else {
-            const cur = publicSnap.data();
-            if (
-              cur.status !== payload.status ||
-              cur.showResultToStudent !== payload.showResultToStudent ||
-              Boolean(cur.showDiscussionToStudent) !== Boolean(payload.showDiscussionToStudent) ||
-              cur.requireToken !== payload.requireToken ||
-              cur.tokenHash !== payload.tokenHash ||
-              cur.title !== payload.title
-            ) {
-              await updateDoc(publicRef, {
-                ...payload,
-                updatedAt: serverTimestamp(),
-              });
-            }
           }
         } catch {
           backfilledPublicIdsRef.current.delete(ex.id);

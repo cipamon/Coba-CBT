@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Save, Trash2, X } from 'lucide-react';
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { buildPublicExamData } from '../lib/examToken';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
@@ -256,8 +256,24 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
 
   const handleSaveAll = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || questions.length === 0) {
-      setErrorMsg('Judul ujian dan minimal 1 soal wajib diisi.');
+    const cleanTitle = title.trim().slice(0, 180);
+    const cleanSubject = subject.trim().slice(0, 80) || 'Sejarah';
+    const cleanAcademicYear = academicYear.trim().slice(0, 30) || '2026/2027';
+
+    if (cleanTitle.length < 3 || questions.length === 0) {
+      setErrorMsg('Judul ujian minimal 3 karakter dan minimal memiliki 1 soal.');
+      return;
+    }
+    if (cleanSubject.length < 2) {
+      setErrorMsg('Nama mata pelajaran minimal 2 karakter.');
+      return;
+    }
+    if (cleanAcademicYear.length < 4) {
+      setErrorMsg('Tahun ajaran minimal 4 karakter.');
+      return;
+    }
+    if (questions.length > 100) {
+      setErrorMsg('Maksimal 100 soal per paket ujian.');
       return;
     }
 
@@ -271,7 +287,8 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
       ...q,
       number: i + 1,
     }));
-    const maxRawScore = normalizedQuestions.reduce((acc, q) => acc + (q.maxScore || 2), 0);
+    const rawTotal = normalizedQuestions.reduce((acc, q) => acc + (Number(q.maxScore) || 2), 0);
+    const maxRawScore = Math.min(1000, Math.max(1, rawTotal));
 
     try {
       const examRef = doc(db, 'exams', examId);
@@ -281,14 +298,14 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
 
       const examPayload = {
         id: examId,
-        title: title.trim().slice(0, 180),
-        subject: subject.trim().slice(0, 80) || 'Sejarah',
+        title: cleanTitle,
+        subject: cleanSubject,
         grade,
         phase: phase.trim().slice(0, 40) || 'Fase F',
-        academicYear: academicYear.trim().slice(0, 30) || '2026/2027',
+        academicYear: cleanAcademicYear,
         semester: semester.trim().slice(0, 40) || 'Semester Gasal',
         description: description.trim().slice(0, 600),
-        durationMinutes: Math.min(300, Math.max(5, Number(durationMinutes) || 90)),
+        durationMinutes: Math.min(300, Math.max(5, Math.round(Number(durationMinutes) || 90))),
         token: token.trim().slice(0, 32),
         requireToken,
         status: exam ? exam.status : ('published' as const),
@@ -301,56 +318,65 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
         updatedAt: serverTimestamp(),
       };
 
-      const effectiveCreatedBy = exam ? exam.createdBy : adminUid;
+      let effectiveCreatedBy = exam?.createdBy || adminUid;
+
+      try {
+        const existingExamSnap = exam ? await getDoc(examRef) : null;
+        const existingExamData = existingExamSnap?.exists() ? existingExamSnap.data() : undefined;
+        effectiveCreatedBy =
+          (typeof existingExamData?.createdBy === 'string' && existingExamData.createdBy) ||
+          exam?.createdBy ||
+          adminUid;
+        const existingCreatedAt = existingExamData?.createdAt ?? serverTimestamp();
+
+        await setDoc(examRef, {
+          ...examPayload,
+          createdBy: effectiveCreatedBy,
+          createdAt: existingCreatedAt,
+        });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `exams/${examId}`);
+      }
+
       const publicPayload = buildPublicExamData({
         ...examPayload,
         createdBy: effectiveCreatedBy,
       });
 
-      if (exam) {
-        await updateDoc(examRef, examPayload);
+      try {
         const existingPublic = await getDoc(publicExamRef);
-        if (existingPublic.exists()) {
-          await updateDoc(publicExamRef, {
-            ...publicPayload,
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          await setDoc(publicExamRef, {
-            ...publicPayload,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
-      } else {
-        await setDoc(examRef, {
-          ...examPayload,
-          createdBy: adminUid,
-          createdAt: serverTimestamp(),
-        });
+        const existingPubData = existingPublic.exists() ? existingPublic.data() : undefined;
+        const existingPubCreatedAt = existingPubData?.createdAt ?? serverTimestamp();
+
         await setDoc(publicExamRef, {
           ...publicPayload,
-          createdAt: serverTimestamp(),
+          createdAt: existingPubCreatedAt,
           updatedAt: serverTimestamp(),
         });
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `publicExams/${examId}`);
       }
 
-      const batch = writeBatch(db);
-      batch.set(paperRef, {
-        examId,
-        questions: serializeQuestionsForFirestore(normalizedQuestions),
-        updatedBy: adminUid,
-        updatedAt: serverTimestamp(),
-      });
+      try {
+        const batch = writeBatch(db);
+        batch.set(paperRef, {
+          examId,
+          questions: serializeQuestionsForFirestore(normalizedQuestions),
+          updatedBy: adminUid,
+          updatedAt: serverTimestamp(),
+        });
 
-      batch.set(keyRef, {
-        examId,
-        keys,
-        updatedBy: adminUid,
-        updatedAt: serverTimestamp(),
-      });
+        batch.set(keyRef, {
+          examId,
+          keys,
+          updatedBy: adminUid,
+          updatedAt: serverTimestamp(),
+        });
 
-      await batch.commit();
+        await batch.commit();
+      } catch (err) {
+        handleFirestoreError(err, OperationType.WRITE, `examPapers/${examId}`);
+      }
 
       try {
         const idToken = await auth.currentUser?.getIdToken();
@@ -365,7 +391,7 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
               bundle: {
                 meta: {
                   ...examPayload,
-                  createdBy: exam ? exam.createdBy : adminUid,
+                  createdBy: effectiveCreatedBy,
                 },
                 questions: normalizedQuestions,
                 keys,
@@ -380,7 +406,12 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
       onSaved();
       onClose();
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `exams/${examId}`);
+      const msg = error instanceof Error ? error.message : 'Gagal menyimpan paket ujian.';
+      setErrorMsg(
+        msg.includes('permission')
+          ? 'Izin penyimpanan ditolak oleh aturan database. Pastikan Anda login dengan akun guru terdaftar.'
+          : 'Gagal menyimpan perubahan ke server. Periksa koneksi lalu coba lagi.'
+      );
     } finally {
       setSaving(false);
     }

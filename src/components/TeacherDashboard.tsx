@@ -295,18 +295,14 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         const publicPayload = buildPublicExamData(mergedExam);
         const publicRef = doc(db, 'publicExams', examId);
         const publicSnap = await getDoc(publicRef);
-        if (publicSnap.exists()) {
-          await updateDoc(publicRef, {
-            ...publicPayload,
-            updatedAt: serverTimestamp(),
-          });
-        } else {
-          await setDoc(publicRef, {
-            ...publicPayload,
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
-          });
-        }
+        const existingPubCreatedAt = publicSnap.exists()
+          ? publicSnap.data().createdAt ?? serverTimestamp()
+          : serverTimestamp();
+        await setDoc(publicRef, {
+          ...publicPayload,
+          createdAt: existingPubCreatedAt,
+          updatedAt: serverTimestamp(),
+        });
       }
 
       try {

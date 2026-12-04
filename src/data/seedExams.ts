@@ -1,4 +1,4 @@
-import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { doc, getDoc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { buildPublicExamData } from '../lib/examToken';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { serializeQuestionsForFirestore } from '../lib/firestoreQuestions';
@@ -45,44 +45,44 @@ export async function seedBuiltInExamsToFirestore(adminUid: string): Promise<voi
     const paperRef = doc(db, 'examPapers', bundle.meta.id);
     const keyRef = doc(db, 'answerKeys', bundle.meta.id);
 
+    let effectiveCreatedBy = adminUid;
+
     try {
       const existingExam = await getDoc(examRef);
-      const effectiveCreatedBy = existingExam.exists()
-        ? (existingExam.data().createdBy as string) || adminUid
-        : adminUid;
+      const existingData = existingExam.exists() ? existingExam.data() : undefined;
+      effectiveCreatedBy =
+        (typeof existingData?.createdBy === 'string' && existingData.createdBy) || adminUid;
+      const existingCreatedAt = existingData?.createdAt ?? serverTimestamp();
 
-      if (existingExam.exists()) {
-        await updateDoc(examRef, {
-          ...bundle.meta,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await setDoc(examRef, {
-          ...bundle.meta,
-          createdBy: adminUid,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
+      await setDoc(examRef, {
+        ...bundle.meta,
+        createdBy: effectiveCreatedBy,
+        createdAt: existingCreatedAt,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `exams/${bundle.meta.id}`);
+    }
 
+    try {
       const publicPayload = buildPublicExamData({
         ...bundle.meta,
         createdBy: effectiveCreatedBy,
       });
       const existingPublic = await getDoc(publicExamRef);
-      if (existingPublic.exists()) {
-        await updateDoc(publicExamRef, {
-          ...publicPayload,
-          updatedAt: serverTimestamp(),
-        });
-      } else {
-        await setDoc(publicExamRef, {
-          ...publicPayload,
-          createdAt: serverTimestamp(),
-          updatedAt: serverTimestamp(),
-        });
-      }
+      const existingPubData = existingPublic.exists() ? existingPublic.data() : undefined;
+      const existingPubCreatedAt = existingPubData?.createdAt ?? serverTimestamp();
 
+      await setDoc(publicExamRef, {
+        ...publicPayload,
+        createdAt: existingPubCreatedAt,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (error) {
+      handleFirestoreError(error, OperationType.WRITE, `publicExams/${bundle.meta.id}`);
+    }
+
+    try {
       // Commit paper & answerKeys after exam exists so firestore.rules exists(/exams/{id}) passes
       const batch = writeBatch(db);
       batch.set(paperRef, {
@@ -101,7 +101,7 @@ export async function seedBuiltInExamsToFirestore(adminUid: string): Promise<voi
 
       await batch.commit();
     } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, `exams/${bundle.meta.id}`);
+      handleFirestoreError(error, OperationType.WRITE, `examPapers/${bundle.meta.id}`);
     }
   }
 }
