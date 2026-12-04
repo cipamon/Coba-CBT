@@ -11,6 +11,7 @@ import {
 import { doc, getDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { hydrateQuestionsFromFirestore } from '../lib/firestoreQuestions';
+import { isJsonResponse, localComputeScorePreview } from '../lib/localCbtFallback';
 import { evaluateSubmission, type SubmissionScoreSummary } from '../lib/scoring';
 import type {
   AnswerKeyBundleDoc,
@@ -155,12 +156,26 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                   essayScores: activeSub.essayScores || {},
                 }),
               });
-              if (res.ok && !cancelled) {
+              if (res.ok && isJsonResponse(res) && !cancelled) {
                 const data = (await res.json()) as { summary?: ScoreSummaryNumbers };
                 if (data.summary) setServerScorePreview(data.summary);
+              } else if (!cancelled) {
+                const localPreview = localComputeScorePreview({
+                  examId: activeExam.id,
+                  answers: activeSub.answers || {},
+                  essayScores: activeSub.essayScores || {},
+                });
+                if (localPreview) setServerScorePreview(localPreview);
               }
             } catch {
-              // fallback to submission values
+              if (!cancelled) {
+                const localPreview = localComputeScorePreview({
+                  examId: activeExam.id,
+                  answers: activeSub.answers || {},
+                  essayScores: activeSub.essayScores || {},
+                });
+                if (localPreview) setServerScorePreview(localPreview);
+              }
             }
           }
           return;

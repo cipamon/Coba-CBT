@@ -15,6 +15,11 @@ import {
 } from 'lucide-react';
 import { doc, serverTimestamp, updateDoc } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import {
+  isJsonResponse,
+  localSaveProgress,
+  localSubmitSession,
+} from '../lib/localCbtFallback';
 import type {
   CBTQuestion,
   ExamMetadata,
@@ -185,20 +190,40 @@ export const CBTRunner: React.FC<CBTRunnerProps> = ({
     setSyncState('saving');
     try {
       if (transportMode === 'guest_server') {
-        const res = await fetch(
-          `/api/cbt/session/${encodeURIComponent(initialSubmission.id)}/progress`,
-          {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              answers: answersRef.current,
-              flaggedQuestions: flaggedRef.current,
-              currentIndex: indexRef.current,
-              violationCount: violationRef.current,
-            }),
+        if (initialSubmission.id.startsWith('local_')) {
+          localSaveProgress(initialSubmission.id, {
+            answers: answersRef.current,
+            flaggedQuestions: flaggedRef.current,
+            currentIndex: indexRef.current,
+            violationCount: violationRef.current,
+          });
+        } else {
+          const res = await fetch(
+            `/api/cbt/session/${encodeURIComponent(initialSubmission.id)}/progress`,
+            {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                answers: answersRef.current,
+                flaggedQuestions: flaggedRef.current,
+                currentIndex: indexRef.current,
+                violationCount: violationRef.current,
+              }),
+            }
+          );
+          if (!res.ok) {
+            if (!isJsonResponse(res)) {
+              localSaveProgress(initialSubmission.id, {
+                answers: answersRef.current,
+                flaggedQuestions: flaggedRef.current,
+                currentIndex: indexRef.current,
+                violationCount: violationRef.current,
+              });
+            } else {
+              throw new Error('Server progress sync failed');
+            }
           }
-        );
-        if (!res.ok) throw new Error('Server progress sync failed');
+        }
       } else {
         await updateDoc(doc(db, 'submissions', initialSubmission.id), {
           answers: answersRef.current,
@@ -262,22 +287,54 @@ export const CBTRunner: React.FC<CBTRunnerProps> = ({
     try {
       let finalizedSub: SubmissionDoc | undefined;
       if (transportMode === 'guest_server') {
-        const res = await fetch(
-          `/api/cbt/session/${encodeURIComponent(initialSubmission.id)}/submit`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+        if (initialSubmission.id.startsWith('local_')) {
+          finalizedSub = localSubmitSession(initialSubmission.id, {
+            answers: answersRef.current,
+            flaggedQuestions: flaggedRef.current,
+            currentIndex: indexRef.current,
+            violationCount: violationRef.current,
+            fallbackSub: initialSubmission,
+          });
+        } else {
+          try {
+            const res = await fetch(
+              `/api/cbt/session/${encodeURIComponent(initialSubmission.id)}/submit`,
+              {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  answers: answersRef.current,
+                  flaggedQuestions: flaggedRef.current,
+                  currentIndex: indexRef.current,
+                  violationCount: violationRef.current,
+                }),
+              }
+            );
+            if (res.ok && isJsonResponse(res)) {
+              const data = (await res.json()) as { submission?: SubmissionDoc };
+              finalizedSub = data.submission;
+            } else if (!isJsonResponse(res)) {
+              finalizedSub = localSubmitSession(initialSubmission.id, {
+                answers: answersRef.current,
+                flaggedQuestions: flaggedRef.current,
+                currentIndex: indexRef.current,
+                violationCount: violationRef.current,
+                fallbackSub: initialSubmission,
+              });
+            } else {
+              throw new Error('Gagal mengumpulkan jawaban ke server');
+            }
+          } catch (submitErr) {
+            if (!navigator.onLine) throw submitErr;
+            finalizedSub = localSubmitSession(initialSubmission.id, {
               answers: answersRef.current,
               flaggedQuestions: flaggedRef.current,
               currentIndex: indexRef.current,
               violationCount: violationRef.current,
-            }),
+              fallbackSub: initialSubmission,
+            });
           }
-        );
-        if (!res.ok) throw new Error('Gagal mengumpulkan jawaban ke server');
-        const data = (await res.json()) as { submission?: SubmissionDoc };
-        finalizedSub = data.submission;
+        }
       } else {
         await updateDoc(doc(db, 'submissions', initialSubmission.id), {
           answers: answersRef.current,
@@ -302,7 +359,7 @@ export const CBTRunner: React.FC<CBTRunnerProps> = ({
         handleFirestoreError(error, OperationType.UPDATE, `submissions/${initialSubmission.id}`);
       }
     }
-  }, [backupKey, exam.id, initialSubmission.id, onFinished, transportMode]);
+  }, [backupKey, exam.id, initialSubmission, onFinished, transportMode]);
 
   // Authoritative server-synced countdown timer
   useEffect(() => {

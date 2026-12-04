@@ -27,6 +27,7 @@ import {
 } from 'firebase/firestore';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { hydrateQuestionsFromFirestore } from '../lib/firestoreQuestions';
+import { downloadCsvInBrowser } from '../lib/localCbtFallback';
 import { evaluateSubmission } from '../lib/scoring';
 import type {
   AnswerKeyBundleDoc,
@@ -54,6 +55,28 @@ interface TeacherDashboardProps {
   onSwitchToStudentPreview: () => void;
 }
 
+function formatDateTime(val: unknown): string {
+  if (!val) return '—';
+  try {
+    let d: Date | null = null;
+    if (typeof val === 'string' || typeof val === 'number') {
+      d = new Date(val);
+    } else if (typeof val === 'object' && val !== null && 'toDate' in val) {
+      d = (val as { toDate: () => Date }).toDate();
+    }
+    if (!d || Number.isNaN(d.getTime())) return '—';
+    return d.toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return '—';
+  }
+}
+
 export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   adminUid,
   isBootstrappedAdmin,
@@ -62,14 +85,15 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   onSeedBuiltIn,
   onSwitchToStudentPreview,
 }) => {
-  const [activeTab, setActiveTab] = useState<'exams' | 'monitoring' | 'admins'>('exams');
+  const [activeTab, setActiveTab] = useState<'exams' | 'monitoring' | 'grades' | 'admins'>('exams');
   const [firestoreSubmissions, setFirestoreSubmissions] = useState<SubmissionDoc[]>([]);
   const [guestSubmissions, setGuestSubmissions] = useState<SubmissionDoc[]>([]);
   const [adminsList, setAdminsList] = useState<TeacherAdminRecord[]>([]);
 
-  // Filters in monitoring
+  // Filters in monitoring & grade history
   const [filterExamId, setFilterExamId] = useState<string>('ALL');
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
+  const [filterGrade, setFilterGrade] = useState<string>('ALL');
   const [searchText, setSearchText] = useState<string>('');
 
   // Modals / Drawers
@@ -197,6 +221,50 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       return true;
     });
   }, [submissions, filterExamId, filterStatus, searchText]);
+
+  const completedSubmissions = useMemo(
+    () => submissions.filter((s) => s.status === 'submitted' || s.status === 'graded'),
+    [submissions]
+  );
+
+  const filteredGradeHistory = useMemo(() => {
+    const qLower = searchText.trim().toLowerCase();
+    return completedSubmissions.filter((s) => {
+      if (filterExamId !== 'ALL' && s.examId !== filterExamId) return false;
+      if (filterGrade !== 'ALL' && s.examGrade !== filterGrade) return false;
+      if (qLower) {
+        const match =
+          s.studentName.toLowerCase().includes(qLower) ||
+          s.studentNisn.toLowerCase().includes(qLower) ||
+          s.studentKelas.toLowerCase().includes(qLower) ||
+          s.examTitle.toLowerCase().includes(qLower);
+        if (!match) return false;
+      }
+      return true;
+    });
+  }, [completedSubmissions, filterExamId, filterGrade, searchText]);
+
+  const gradeStats = useMemo(() => {
+    const graded = filteredGradeHistory.filter((s) => s.status === 'graded');
+    const pending = filteredGradeHistory.filter((s) => s.status === 'submitted').length;
+    const avg =
+      graded.length > 0
+        ? Math.round(
+            (graded.reduce((acc, s) => acc + (s.percentageScore || 0), 0) / graded.length) * 10
+          ) / 10
+        : null;
+    const highest =
+      graded.length > 0
+        ? Math.max(...graded.map((s) => s.percentageScore || 0))
+        : null;
+    return {
+      total: filteredGradeHistory.length,
+      gradedCount: graded.length,
+      pendingCount: pending,
+      avg,
+      highest,
+    };
+  }, [filteredGradeHistory]);
 
   const handlePatchExam = async (
     examId: string,
@@ -342,7 +410,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     }
   };
 
-  const handleExportCsv = async () => {
+  const handleExportCsv = async (targetSubs: SubmissionDoc[] = filteredSubmissions) => {
     setExportingCsv(true);
     try {
       const headers = [
@@ -357,7 +425,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         'Total Poin',
         'Nilai Akhir (0-100)',
       ];
-      const rows = filteredSubmissions.map((s) => [
+      const rows = targetSubs.map((s) => [
         s.studentName,
         s.studentNisn,
         s.studentKelas,
@@ -370,25 +438,34 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         s.percentageScore,
       ]);
 
-      const res = await fetch('/api/export/csv', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          filename: `rekap-nilai-cbt-${new Date().toISOString().slice(0, 10)}.csv`,
-          headers,
-          rows,
-        }),
-      });
-      if (!res.ok) return;
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `rekap-nilai-cbt-${new Date().toISOString().slice(0, 10)}.csv`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      const fileName = `rekap-nilai-cbt-${new Date().toISOString().slice(0, 10)}.csv`;
+      try {
+        const res = await fetch('/api/export/csv', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            filename: fileName,
+            headers,
+            rows,
+          }),
+        });
+        const isCsv = (res.headers.get('content-type') || '').includes('text/csv');
+        if (!res.ok || !isCsv) {
+          downloadCsvInBrowser(fileName, headers, rows);
+          return;
+        }
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch {
+        downloadCsvInBrowser(fileName, headers, rows);
+      }
     } finally {
       setExportingCsv(false);
     }
@@ -493,6 +570,17 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
           }`}
         >
           Monitoring &amp; Koreksi ({submissions.length})
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('grades')}
+          className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors cursor-pointer ${
+            activeTab === 'grades'
+              ? 'bg-slate-900 text-white'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          Riwayat Nilai ({completedSubmissions.length})
         </button>
         {isBootstrappedAdmin && (
           <button
@@ -750,7 +838,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
             <button
               type="button"
-              onClick={handleExportCsv}
+              onClick={() => void handleExportCsv(filteredSubmissions)}
               disabled={exportingCsv || filteredSubmissions.length === 0}
               className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
             >
@@ -870,7 +958,184 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         </div>
       )}
 
-      {/* TAB 3: Manage Teacher Admins */}
+      {/* TAB 3: Grade History (Riwayat Nilai) */}
+      {activeTab === 'grades' && (
+        <div className="space-y-4">
+          {/* Summary Stats */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="text-xs font-medium text-slate-500">Total Selesai</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-slate-900">
+                {gradeStats.total}
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="text-xs font-medium text-slate-500">Rata-rata Nilai</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-blue-700">
+                {gradeStats.avg !== null ? gradeStats.avg : '—'}
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="text-xs font-medium text-slate-500">Nilai Tertinggi</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-emerald-700">
+                {gradeStats.highest !== null ? gradeStats.highest : '—'}
+              </div>
+            </div>
+            <div className="bg-white border border-slate-200 rounded-xl p-4">
+              <div className="text-xs font-medium text-slate-500">Menunggu Koreksi Uraian</div>
+              <div className="mt-1 font-mono text-2xl font-bold text-amber-700">
+                {gradeStats.pendingCount}
+              </div>
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1">
+              <div className="relative min-w-[200px] flex-1 max-w-xs">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={searchText}
+                  onChange={(e) => setSearchText(e.target.value)}
+                  placeholder="Cari nama, absen, atau kelas..."
+                  className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-300 text-sm"
+                />
+              </div>
+
+              <select
+                value={filterGrade}
+                onChange={(e) => setFilterGrade(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              >
+                <option value="ALL">Semua Kelas</option>
+                <option value="X">Kelas X</option>
+                <option value="XI">Kelas XI</option>
+                <option value="XII">Kelas XII</option>
+              </select>
+
+              <select
+                value={filterExamId}
+                onChange={(e) => setFilterExamId(e.target.value)}
+                className="px-3 py-2 rounded-lg border border-slate-300 text-sm bg-white"
+              >
+                <option value="ALL">Semua Paket Ujian</option>
+                {exams.map((ex) => (
+                  <option key={ex.id} value={ex.id}>
+                    Kelas {ex.grade} — {ex.title}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => void handleExportCsv(filteredGradeHistory)}
+              disabled={exportingCsv || filteredGradeHistory.length === 0}
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50 cursor-pointer disabled:opacity-50"
+            >
+              <Download className="w-4 h-4" />
+              {exportingCsv ? 'Mengekspor...' : 'Ekspor Riwayat Nilai CSV'}
+            </button>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse text-sm">
+                <thead>
+                  <tr className="bg-slate-50 border-b border-slate-200 text-xs uppercase tracking-wider text-slate-600">
+                    <th className="px-4 py-3 font-semibold">Nama &amp; Identitas</th>
+                    <th className="px-4 py-3 font-semibold">Paket Ujian</th>
+                    <th className="px-4 py-3 font-semibold">Waktu Selesai</th>
+                    <th className="px-4 py-3 font-semibold text-right">Objektif</th>
+                    <th className="px-4 py-3 font-semibold text-right">Uraian</th>
+                    <th className="px-4 py-3 font-semibold text-right">Nilai Akhir</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold text-right">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {filteredGradeHistory.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={8}
+                        className="px-4 py-10 text-center text-slate-500 text-sm"
+                      >
+                        Belum ada riwayat nilai peserta yang selesai mengerjakan.
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredGradeHistory.map((sub) => {
+                      const essayScoreSum = Object.values(sub.essayScores || {}).reduce(
+                        (acc, v) => acc + (Number(v) || 0),
+                        0
+                      );
+
+                      return (
+                        <tr key={sub.id} className="hover:bg-slate-50/70">
+                          <td className="px-4 py-3">
+                            <div className="font-semibold text-slate-900">
+                              {sub.studentName}
+                            </div>
+                            <div className="text-xs font-mono text-slate-500">
+                              {sub.studentNisn} · {sub.studentKelas}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3">
+                            <div className="text-slate-800 font-medium max-w-xs truncate">
+                              {sub.examTitle}
+                            </div>
+                            <div className="text-xs text-slate-500">
+                              Kelas {sub.examGrade}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-xs text-slate-600 whitespace-nowrap">
+                            {formatDateTime(sub.gradedAt || sub.submittedAt || sub.updatedAt)}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {sub.objectiveScore} / {sub.objectiveMax}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-xs text-slate-700">
+                            {sub.essayMax === 0
+                              ? '—'
+                              : sub.status === 'graded'
+                                ? `${essayScoreSum} / ${sub.essayMax}`
+                                : `0 / ${sub.essayMax}`}
+                          </td>
+                          <td className="px-4 py-3 text-right font-mono text-base font-bold text-blue-700">
+                            {sub.percentageScore}
+                          </td>
+                          <td className="px-4 py-3 text-xs font-semibold">
+                            <span
+                              className={
+                                sub.status === 'graded'
+                                  ? 'text-emerald-700'
+                                  : 'text-amber-700'
+                              }
+                            >
+                              {sub.status === 'graded' ? 'Final' : 'Skor Sementara'}
+                            </span>
+                          </td>
+                          <td className="px-4 py-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setGradingSub(sub)}
+                              className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 cursor-pointer whitespace-nowrap"
+                            >
+                              Detail / Koreksi
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* TAB 4: Manage Teacher Admins */}
       {activeTab === 'admins' && isBootstrappedAdmin && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-5 space-y-4">

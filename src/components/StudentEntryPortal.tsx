@@ -10,6 +10,7 @@ import {
   Play,
   User,
 } from 'lucide-react';
+import { isJsonResponse, localStartOrResumeSession } from '../lib/localCbtFallback';
 import type {
   CBTQuestion,
   ExamMetadata,
@@ -108,34 +109,33 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
     examTitle: string;
   } | null>(null);
 
-  // Sync default subject when exams or class change
+  // Reset subject only if it is no longer available for the chosen class
   useEffect(() => {
-    if (subjects.length > 0 && (!selectedSubject || !subjects.includes(selectedSubject))) {
-      setSelectedSubject(subjects[0]);
+    if (selectedSubject && !subjects.includes(selectedSubject)) {
+      setSelectedSubject('');
     }
   }, [subjects, selectedSubject]);
 
   const filteredExams = useMemo(() => {
+    if (!selectedSubject) return [];
     return publishedExams
       .filter(
-        (ex) =>
-          ex.grade === studentKelas &&
-          (!selectedSubject ? true : ex.subject === selectedSubject)
+        (ex) => ex.grade === studentKelas && ex.subject === selectedSubject
       )
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [publishedExams, selectedSubject, studentKelas]);
 
-  // Auto-select first matching exam when kelas or mapel changes
+  // Reset selected exam when class or subject changes and current selection is no longer valid
   useEffect(() => {
-    if (filteredExams.length === 0) {
-      setSelectedExamId('');
+    if (!selectedSubject || filteredExams.length === 0) {
+      if (selectedExamId) setSelectedExamId('');
       return;
     }
     const stillValid = filteredExams.some((e) => e.id === selectedExamId);
     if (!stillValid) {
-      setSelectedExamId(filteredExams[0].id);
+      setSelectedExamId('');
     }
-  }, [filteredExams, selectedExamId]);
+  }, [filteredExams, selectedExamId, selectedSubject]);
 
   const selectedExam = useMemo(
     () => filteredExams.find((e) => e.id === selectedExamId) || null,
@@ -179,6 +179,35 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
     }
 
     setSubmitting(true);
+    const useLocalFallback = () => {
+      const localRes = localStartOrResumeSession({
+        examId: selectedExam.id,
+        studentName: studentName.trim(),
+        studentKelas,
+        studentRombel: studentRombel.trim(),
+        noAbsen: noAbsen.trim(),
+        token: tokenInput.trim(),
+      });
+      if (localRes.ok === false) {
+        setErrorMsg(localRes.error);
+        return;
+      }
+      onRecordGuestSubmissionId(localRes.submission.id);
+      if (localRes.alreadyCompleted) {
+        setAlreadyDoneInfo({
+          submissionId: localRes.submission.id,
+          examId: localRes.exam.id,
+          examTitle: localRes.exam.title,
+        });
+        return;
+      }
+      onEnterExam({
+        exam: localRes.exam,
+        questions: localRes.questions,
+        submission: localRes.submission,
+      });
+    };
+
     try {
       const res = await fetch('/api/cbt/session/start', {
         method: 'POST',
@@ -192,6 +221,11 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
           token: tokenInput.trim(),
         }),
       });
+
+      if (!isJsonResponse(res)) {
+        useLocalFallback();
+        return;
+      }
 
       const data = (await res.json()) as {
         error?: string;
@@ -228,7 +262,7 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
         submission: data.submission,
       });
     } catch {
-      setErrorMsg('Tidak dapat terhubung ke server ujian. Periksa jaringan internet Anda.');
+      useLocalFallback();
     } finally {
       setSubmitting(false);
     }
@@ -348,11 +382,13 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
                         value={selectedSubject}
                         onChange={(e) => {
                           setSelectedSubject(e.target.value);
+                          setSelectedExamId('');
                           setErrorMsg(null);
                           setAlreadyDoneInfo(null);
                         }}
                         className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
                       >
+                        <option value="">-- Pilih Mapel --</option>
                         {subjects.map((subj) => (
                           <option key={subj} value={subj}>
                             {subj}
@@ -365,20 +401,22 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
                       <label className="block text-sm font-medium text-slate-700 mb-1.5">
                         Pilih Paket Soal (Kelas {studentKelas})
                       </label>
-                      {filteredExams.length === 0 ? (
+                      {selectedSubject && filteredExams.length === 0 ? (
                         <div className="px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-500">
                           Belum ada soal untuk Kelas {studentKelas}
                         </div>
                       ) : (
                         <select
                           value={selectedExamId}
+                          disabled={!selectedSubject}
                           onChange={(e) => {
                             setSelectedExamId(e.target.value);
                             setErrorMsg(null);
                             setAlreadyDoneInfo(null);
                           }}
-                          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600 disabled:bg-slate-50 disabled:text-slate-500"
                         >
+                          <option value="">-- Pilih Soal --</option>
                           {filteredExams.map((ex) => (
                             <option key={ex.id} value={ex.id}>
                               {ex.title} ({ex.totalQuestions} Soal · {ex.durationMinutes} Menit)

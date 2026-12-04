@@ -8,7 +8,6 @@ interface NavbarProps {
   activeView: AppView;
   onNavigate: (view: AppView) => void;
   isSignedIn: boolean;
-  hasGuestResults: boolean;
   isAdmin: boolean;
   profile: UserProfile | null;
   email: string | null;
@@ -23,7 +22,6 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeView,
   onNavigate,
   isSignedIn,
-  hasGuestResults,
   isAdmin,
   profile,
   email,
@@ -104,20 +102,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           >
             {isSignedIn ? 'Ujian Tersedia' : 'Masuk Ujian'}
           </button>
-
-          {(isSignedIn || hasGuestResults) && (
-            <button
-              type="button"
-              onClick={() => onNavigate('results')}
-              className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                activeView === 'results'
-                  ? 'text-blue-700 bg-blue-50/70'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100/80'
-              }`}
-            >
-              Riwayat Nilai
-            </button>
-          )}
 
           {isSignedIn && isAdmin && (
             <button

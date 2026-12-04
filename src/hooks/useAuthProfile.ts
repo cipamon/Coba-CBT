@@ -133,9 +133,23 @@ export function useAuthProfile(): AuthProfileState {
       await signInWithPopup(auth, googleProvider);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Gagal masuk dengan Google.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError(msg);
+      if (msg.includes('popup-closed-by-user')) {
+        return;
       }
+      if (msg.includes('auth/unauthorized-domain')) {
+        const host = typeof window !== 'undefined' ? window.location.hostname : '';
+        setAuthError(
+          `Domain "${host}" belum diizinkan di Firebase Authentication. Tambahkan "${host}" di Firebase Console → Authentication → Settings → Authorized domains.`
+        );
+        return;
+      }
+      if (msg.includes('auth/popup-blocked')) {
+        setAuthError(
+          'Jendela login Google diblokir oleh browser. Izinkan pop-up untuk situs ini lalu klik Masuk Guru kembali.'
+        );
+        return;
+      }
+      setAuthError(msg);
     }
   }, []);
 

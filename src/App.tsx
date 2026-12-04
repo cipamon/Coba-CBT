@@ -22,6 +22,11 @@ import { useAuthProfile } from './hooks/useAuthProfile';
 import { useServerTimeOffset } from './hooks/useServerTime';
 import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { hydrateQuestionsFromFirestore } from './lib/firestoreQuestions';
+import {
+  isJsonResponse,
+  localGetResultsByIds,
+  localListPublicExams,
+} from './lib/localCbtFallback';
 import type {
   CBTQuestion,
   ExamMetadata,
@@ -67,8 +72,8 @@ function AppContent() {
 
   const [exams, setExams] = useState<ExamMetadata[]>([]);
   const [examsLoading, setExamsLoading] = useState(true);
-  const [publicExams, setPublicExams] = useState<ExamMetadata[]>([]);
-  const [publicExamsLoading, setPublicExamsLoading] = useState(true);
+  const [publicExams, setPublicExams] = useState<ExamMetadata[]>(() => localListPublicExams());
+  const [publicExamsLoading, setPublicExamsLoading] = useState(false);
 
   const [mySubmissions, setMySubmissions] = useState<SubmissionDoc[]>([]);
   const [guestSubmissionIds, setGuestSubmissionIds] = useState<string[]>(loadSavedGuestIds);
@@ -102,15 +107,18 @@ function AppContent() {
   }, []);
 
   const fetchPublicExams = useCallback(async () => {
-    setPublicExamsLoading(true);
     try {
       const res = await fetch('/api/cbt/exams', { cache: 'no-store' });
-      if (res.ok) {
+      if (res.ok && isJsonResponse(res)) {
         const data = (await res.json()) as { exams?: ExamMetadata[] };
-        setPublicExams(data.exams || []);
+        if (Array.isArray(data.exams) && data.exams.length > 0) {
+          setPublicExams(data.exams);
+          return;
+        }
       }
+      setPublicExams((prev) => (prev.length > 0 ? prev : localListPublicExams()));
     } catch {
-      // ignore transient network failure
+      setPublicExams((prev) => (prev.length > 0 ? prev : localListPublicExams()));
     } finally {
       setPublicExamsLoading(false);
     }
@@ -128,12 +136,19 @@ function AppContent() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids: uniqueIds }),
       });
-      if (res.ok) {
+      if (res.ok && isJsonResponse(res)) {
         const data = (await res.json()) as { results?: GuestResultBundle[] };
-        setGuestResultBundles(data.results || []);
+        const serverResults = data.results || [];
+        const localResults = localGetResultsByIds(uniqueIds);
+        const mergedMap = new Map<string, GuestResultBundle>();
+        for (const item of localResults) mergedMap.set(item.submission.id, item);
+        for (const item of serverResults) mergedMap.set(item.submission.id, item);
+        setGuestResultBundles(Array.from(mergedMap.values()));
+        return;
       }
+      setGuestResultBundles(localGetResultsByIds(uniqueIds));
     } catch {
-      // ignore
+      setGuestResultBundles(localGetResultsByIds(uniqueIds));
     }
   }, []);
 
@@ -384,7 +399,6 @@ function AppContent() {
           setActiveView(view);
         }}
         isSignedIn={Boolean(user)}
-        hasGuestResults={guestResultBundles.length > 0}
         isAdmin={isAdmin}
         profile={profile}
         email={user?.email || null}
@@ -427,9 +441,23 @@ function AppContent() {
           getServerNowMs={getServerNowMs}
           onFinished={(examId, submittedDoc) => {
             const wasGuest = activeRunner.transportMode === 'guest_server';
+            const finishedExam = activeRunner.exam;
+            const finishedQuestions = activeRunner.questions;
             setActiveRunner(null);
             setSelectedResultExamId(examId);
             if (wasGuest && submittedDoc) {
+              setGuestResultBundles((prev) => {
+                const filtered = prev.filter((b) => b.submission.id !== submittedDoc.id);
+                return [
+                  {
+                    submission: submittedDoc,
+                    exam: finishedExam,
+                    questions: finishedExam.showDiscussionToStudent ? finishedQuestions : [],
+                    keys: null,
+                  },
+                  ...filtered,
+                ];
+              });
               recordGuestSubmissionId(submittedDoc.id);
               void fetchGuestResults(
                 Array.from(new Set([submittedDoc.id, ...guestSubmissionIds]))
