@@ -1,0 +1,446 @@
+{
+  "entities": {
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized teacher or administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin", "teacher"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Student or teacher profile metadata without sensitive contact PII.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "nisn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "kelas": {
+          "type": "string",
+          "enum": ["X", "XI", "XII", "Guru"]
+        },
+        "rombel": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "displayName", "nisn", "kelas", "rombel", "createdAt", "updatedAt"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Isolated PII contact details for a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "updatedAt"]
+    },
+    "Exam": {
+      "title": "Exam",
+      "description": "CBT Exam package metadata and scheduling settings.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 180
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "grade": {
+          "type": "string",
+          "enum": ["X", "XI", "XII"]
+        },
+        "phase": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "academicYear": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 30
+        },
+        "semester": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "token": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "requireToken": {
+          "type": "boolean"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "published", "closed"]
+        },
+        "showResultToStudent": {
+          "type": "boolean"
+        },
+        "essayMode": {
+          "type": "string",
+          "enum": ["written", "mcq_analysis"]
+        },
+        "shuffleQuestions": {
+          "type": "boolean"
+        },
+        "totalQuestions": {
+          "type": "integer"
+        },
+        "maxRawScore": {
+          "type": "number"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "subject",
+        "grade",
+        "phase",
+        "academicYear",
+        "semester",
+        "description",
+        "durationMinutes",
+        "token",
+        "requireToken",
+        "status",
+        "showResultToStudent",
+        "essayMode",
+        "shuffleQuestions",
+        "totalQuestions",
+        "maxRawScore",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ExamPaper": {
+      "title": "ExamPaper",
+      "description": "Exam question prompts and stimuli without answer keys.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "questions": {
+          "type": "array"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["examId", "questions", "updatedBy", "updatedAt"]
+    },
+    "AnswerKeyBundle": {
+      "title": "AnswerKeyBundle",
+      "description": "Protected answer keys, scoring rubrics, and discussions for an exam.",
+      "type": "object",
+      "properties": {
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "keys": {
+          "type": "object"
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["examId", "keys", "updatedBy", "updatedAt"]
+    },
+    "Submission": {
+      "title": "Submission",
+      "description": "Student exam attempt, live saved answers, and graded results.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examOwnerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "examTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 180
+        },
+        "examGrade": {
+          "type": "string",
+          "enum": ["X", "XI", "XII"]
+        },
+        "studentUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studentName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studentNisn": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 32
+        },
+        "studentKelas": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": ["in_progress", "submitted", "graded"]
+        },
+        "answers": {
+          "type": "object"
+        },
+        "flaggedQuestions": {
+          "type": "array"
+        },
+        "currentIndex": {
+          "type": "integer"
+        },
+        "violationCount": {
+          "type": "integer"
+        },
+        "endTimeMs": {
+          "type": "number"
+        },
+        "objectiveScore": {
+          "type": "number"
+        },
+        "objectiveMax": {
+          "type": "number"
+        },
+        "essayScores": {
+          "type": "object"
+        },
+        "essayFeedback": {
+          "type": "object"
+        },
+        "essayMax": {
+          "type": "number"
+        },
+        "totalScore": {
+          "type": "number"
+        },
+        "percentageScore": {
+          "type": "number"
+        },
+        "gradedBy": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 128
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "gradedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "examId",
+        "examOwnerUid",
+        "examTitle",
+        "examGrade",
+        "studentUid",
+        "studentName",
+        "studentNisn",
+        "studentKelas",
+        "status",
+        "answers",
+        "flaggedQuestions",
+        "currentIndex",
+        "violationCount",
+        "endTimeMs",
+        "objectiveScore",
+        "objectiveMax",
+        "essayScores",
+        "essayFeedback",
+        "essayMax",
+        "totalScore",
+        "percentageScore",
+        "gradedBy",
+        "startedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized teachers and admins who can manage exams and grade submissions."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Student and teacher public-safe identity metadata."
+    },
+    "/users/{userId}/private/contact": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Isolated PII contact info (email) accessible only to the owner and admins."
+    },
+    "/exams/{examId}": {
+      "schema": { "$ref": "#/entities/Exam" },
+      "description": "Exam package definitions and availability status."
+    },
+    "/examPapers/{examId}": {
+      "schema": { "$ref": "#/entities/ExamPaper" },
+      "description": "Question stems, stimuli, tables, and options without answer keys."
+    },
+    "/answerKeys/{examId}": {
+      "schema": { "$ref": "#/entities/AnswerKeyBundle" },
+      "description": "Protected answer keys and rubrics; locked to admins and post-submission review."
+    },
+    "/submissions/{submissionId}": {
+      "schema": { "$ref": "#/entities/Submission" },
+      "description": "Per-student exam session, auto-saved answers, and graded results."
+    }
+  }
+}

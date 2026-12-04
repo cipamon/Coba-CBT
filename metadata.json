@@ -1,0 +1,6 @@
+{
+  "name": "NusaCBT — Sistem Ujian Online Sejarah",
+  "description": "Aplikasi Computer Based Test (CBT) online berbasis cloud server dan database untuk asesmen HOTS Sejarah Kelas X, XI, dan XII.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,1048 @@
+import type { AnswerKeyEntry, CBTQuestion } from '../types/cbt';
+
+export const SEJARAH_X_META = {
+  id: 'sejarah-x-sem1-hots',
+  title: 'Asesmen Sumatif Sejarah Kelas X — Semester 1 (HOTS C5–C6)',
+  subject: 'Sejarah',
+  grade: 'X' as const,
+  phase: 'Fase E',
+  academicYear: '2026/2027',
+  semester: 'Semester 1 (Gasal)',
+  description:
+    'Kumpulan soal HOTS level C5 (Mengevaluasi) dan C6 (Mencipta) disertai stimulus narasi, tabel data, dan kutipan. Terdiri dari 27 Pilihan Ganda, 5 Pilihan Ganda Kompleks, 5 Benar-Salah, dan 3 Uraian.',
+  durationMinutes: 90,
+  token: 'SEJARAHX26',
+  requireToken: false,
+  status: 'published' as const,
+  showResultToStudent: true,
+  essayMode: 'written' as const,
+  shuffleQuestions: false,
+  totalQuestions: 40,
+  maxRawScore: 119,
+};
+
+export const SEJARAH_X_QUESTIONS: CBTQuestion[] = [
+  // A. Pilihan Ganda (1 - 27)
+  {
+    id: 'x-pg-1',
+    number: 1,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 1,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Dalam diskusi kelompok di kelas X, Pak Rangga menjelaskan bahwa kata sejarah berasal dari bahasa Arab syajaratun yang berarti pohon, sebagai gambaran silsilah yang bercabang dan bersambung. Empat kelompok lalu merumuskan pengertian sejarah secara istilah. Pak Rangga mengingatkan bahwa rumusan yang tepat selalu menghubungkan peristiwa dengan masa lampau dan manusia yang mengalaminya.',
+    prompt:
+      'Setelah menimbang seluruh rumusan kelompok tersebut, pernyataan yang paling tidak layak dijadikan pengertian sejarah secara istilah karena tidak memuat dimensi masa lampau ialah ....',
+    options: [
+      { key: 'A', text: 'ilmu yang mengkaji rangkaian peristiwa pada masa lampau secara sistematis sehingga hasilnya dapat dijadikan bahan pertimbangan untuk memahami keadaan manusia sekarang' },
+      { key: 'B', text: 'kumpulan perubahan dan kejadian yang tengah berlangsung di lingkungan sekitar kita tanpa dikaitkan dengan peristiwa-peristiwa yang telah berlalu pada masa lampau' },
+      { key: 'C', text: 'kisah-kisah dari masa lampau yang pengaruhnya masih terasa dan membentuk corak kehidupan masyarakat pada masa kini sehingga layak dipelajari oleh generasi sekarang' },
+      { key: 'D', text: 'peristiwa-peristiwa yang benar-benar telah terjadi pada masa lampau dalam perjalanan kehidupan manusia dan meninggalkan jejak bagi generasi yang hidup sesudahnya' },
+      { key: 'E', text: 'catatan mengenai peristiwa masa lampau yang disusun penulisnya dengan bertumpu pada berbagai peninggalan sehingga kebenarannya dapat ditelusuri kembali oleh para pembaca' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-2',
+    number: 2,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 2,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Setiap 17 Agustus, sekolah Nadia menggelar lomba reka ulang pembacaan teks Proklamasi. Dalam diskusi kelas, Bima berpendapat bahwa Proklamasi “terjadi berulang setiap tahun” sehingga tidak dapat disebut unik. Guru sejarah membantah dengan menegaskan bahwa reka ulang hanyalah peringatan, sedangkan peristiwa aslinya pada 17 Agustus 1945 di Jakarta berlangsung dalam keadaan, tokoh, dan suasana yang tidak pernah terulang.',
+    prompt:
+      'Untuk menimbang bantahan guru tersebut, pernyataan yang paling tepat menunjukkan sifat unik peristiwa sejarah, sehingga Proklamasi tidak dapat disamakan dengan reka ulangnya, adalah ....',
+    options: [
+      { key: 'A', text: 'peristiwa itu bertumpu pada fakta sejarah yang benar-benar pernah terjadi dan dapat dibuktikan melalui berbagai sumber yang bisa dipertanggungjawabkan secara ilmiah' },
+      { key: 'B', text: 'peristiwa itu memuat banyak pelajaran berharga yang dapat dipetik oleh masyarakat di lingkungan setempat untuk menata kehidupan bersama pada masa kini' },
+      { key: 'C', text: 'tidak pernah ada kejadian lain yang persis menyamai peristiwa tersebut karena setiap peristiwa masa lalu berlangsung dalam rangkaian keadaan yang hanya sekali terjadi' },
+      { key: 'D', text: 'peristiwa itu memiliki arti penting bagi perkembangan ilmu pengetahuan sehingga hasilnya terus dikaji oleh para peneliti dari berbagai bidang keilmuan' },
+      { key: 'E', text: 'tidak ada peristiwa penting lain yang dapat berlangsung pada waktu dan lokasi yang sama sehingga setiap kejadian besar berdiri terpisah dengan sendirinya' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-3',
+    number: 3,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 3,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi)',
+    stimulusText:
+      'Perang Padri berlangsung dari tahun 1803 sampai 1838 di Sumatra Barat dan melibatkan kaum Padri serta kaum Adat yang dibantu pasukan kolonial Hindia Belanda. Perjanjian damai disepakati pada 15 Juli 1825 di Padang. Pada 1834 pasukan kolonial menggempur pusat pertahanan kaum Padri di Bonjol, dan pada 25 Oktober 1837 Tuanku Imam Bonjol tertangkap lalu diasingkan ke Minahasa.\n\nSeorang pemandu di sebuah museum menuturkan kembali runtutan kejadian itu kepada rombongan siswa dengan urutan waktu yang jelas, lengkap dengan tokoh dan tempatnya, sehingga pengunjung dapat membayangkan jalannya peristiwa.',
+    prompt:
+      'Setelah mencermati cara pemandu menuturkan kembali runtutan Perang Padri, simpulan yang paling tepat tentang kedudukan sejarah dalam penuturan tersebut ialah sejarah sebagai ....',
+    options: [
+      { key: 'A', text: 'ilmu, sebab Perang Padri dikaji secara sistematis melalui metode penelitian ilmiah yang menguji sumber dan menarik kesimpulan berdasarkan kaidah ilmu pengetahuan yang baku' },
+      { key: 'B', text: 'peristiwa, sebab Perang Padri merupakan kejadian nyata pada masa lampau yang hanya berlangsung sekali dan tidak mungkin terulang dalam keadaan yang sama' },
+      { key: 'C', text: 'kisah, sebab runtutan kejadian Perang Padri dituturkan kembali oleh seseorang secara lisan maupun tulisan berdasarkan penafsirannya terhadap peristiwa yang telah berlalu itu' },
+      { key: 'D', text: 'seni, sebab penuturan Perang Padri mengutamakan keindahan bahasa dan daya tarik penyampaian sehingga nilai estetika lebih ditonjolkan daripada ketepatan urutan kejadiannya' },
+      { key: 'E', text: 'cerita, sebab penuturan Perang Padri berupa rekaan bebas yang alur dan tokohnya diciptakan penutur demi hiburan tanpa harus berpijak pada kejadian nyata' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-4',
+    number: 4,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 4,
+    type: 'PG',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (Data ilustrasi)',
+    stimulusText: 'Dua siswa diminta menulis naskah tentang Pertempuran Surabaya 10 November 1945. Hasilnya dibandingkan oleh guru dalam tabel berikut.',
+    stimulusTable: {
+      headers: ['Naskah', 'Cara penuturan', 'Kesan pada pembaca'],
+      rows: [
+        ['Raka', 'Menderetkan tanggal, nama pasukan, dan jumlah korban dari buku pelajaran tanpa menambahkan suasana kota.', 'Lengkap tetapi terasa kering dan jauh dari kehidupan nyata.'],
+        ['Sinta', 'Mewawancarai seorang veteran, mengunjungi Tugu Pahlawan, lalu menuturkan kecemasan warga dan semangat para pemuda.', 'Pembaca seolah-olah ikut berada di tengah kota yang bergolak.'],
+      ],
+    },
+    prompt:
+      'Untuk merancang naskah yang menghidupkan kembali peristiwa seperti karya Sinta, rumusan sikap yang paling tepat dimiliki sejarawan dalam menuturkan kisah masa lampau adalah ....',
+    options: [
+      { key: 'A', text: 'mengumpulkan fakta sejarah sebanyak mungkin dari berbagai sumber agar naskah memuat seluruh data peristiwa tanpa satu pun keterangan yang terlewatkan oleh penulisnya' },
+      { key: 'B', text: 'memiliki kedekatan intelektual dan emosional dengan peristiwa yang dikisahkan sehingga penuturannya mampu menghadirkan suasana zaman secara hidup bagi para pembacanya' },
+      { key: 'C', text: 'memakai pendekatan multidimensional yang memadukan berbagai disiplin ilmu sosial untuk menguraikan peristiwa dari sudut politik, ekonomi, sosial, dan budaya sekaligus' },
+      { key: 'D', text: 'memiliki kemampuan berbahasa yang tinggi sehingga setiap kalimat dalam tulisan tersusun indah, runtut, dan memikat para pembaca dari berbagai kalangan' },
+      { key: 'E', text: 'menggunakan konsep sebab akibat secara ketat sehingga setiap kejadian dijelaskan melalui rangkaian penyebab dan dampaknya tanpa memasukkan kesan pribadi penulis' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-5',
+    number: 5,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 5,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Perpustakaan sekolah memiliki dua buku tentang Pertempuran Surabaya. Buku pertama ditulis seorang veteran pejuang dan menekankan keberanian arek-arek Surabaya. Buku kedua ditulis peneliti dari luar negeri dan menekankan pertimbangan militer pasukan sekutu. Keduanya mengutip peristiwa dan tanggal yang sama, tetapi menyimpulkan makna peristiwa itu dengan cara yang berbeda.',
+    prompt:
+      'Untuk menjelaskan mengapa kedua buku berbeda penekanan padahal memakai fakta yang sama, alasan yang paling tepat sehingga sejarah sebagai kisah dinilai bersifat subjektif adalah ....',
+    options: [
+      { key: 'A', text: 'kisah disusun berdasarkan penafsiran masing-masing penulis dalam merekonstruksi peristiwa sehingga sudut pandang, latar belakang, dan kepentingan penulis turut memengaruhi hasil rekonstruksinya' },
+      { key: 'B', text: 'kisah biasanya hanya menekankan peran tokoh-tokoh penting sehingga peran masyarakat biasa luput dari perhatian dan tidak tercatat dalam uraian yang dihasilkan' },
+      { key: 'C', text: 'kisah tidak memakai metode penelitian dalam rekonstruksinya sehingga penulis hanya mengandalkan ingatan dan kesan pribadi tanpa menguji sumber yang dipakai' },
+      { key: 'D', text: 'kisah kekurangan fakta yang dijadikan sumber sejarah dalam penulisannya sehingga banyak bagian peristiwa terpaksa diisi dengan dugaan dan pengandaian penulis sendiri' },
+      { key: 'E', text: 'kisah sering bercampur dengan mitos dan legenda setempat sehingga batas antara kejadian nyata dan tuturan turun-temurun menjadi kabur bagi para pembacanya' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-6',
+    number: 6,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 6,
+    type: 'PG',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (Data ilustrasi)',
+    stimulusText: 'Seorang peneliti mencatat perkembangan kehidupan di sebuah desa nelayan pesisir pada tiga masa.',
+    stimulusTable: {
+      headers: ['Tahun', 'Cara melaut', 'Kebiasaan masyarakat'],
+      rows: [
+        ['1980', 'Perahu layar dan dayung', 'Sedekah laut setiap tahun dan kerja bakti membersihkan pantai'],
+        ['2000', 'Perahu bermotor tempel', 'Sedekah laut tetap dilaksanakan dan kerja bakti tetap berjalan'],
+        ['2020', 'Kapal motor dengan alat penunjuk arah digital', 'Sedekah laut tetap dilaksanakan dengan tambahan pentas musik, kerja bakti tetap berjalan'],
+      ],
+    },
+    prompt:
+      'Berdasarkan data tersebut, rumusan simpulan yang paling tepat tentang alasan perubahan dan keberlanjutan senantiasa hadir bersamaan dalam kehidupan masyarakat itu adalah ....',
+    options: [
+      { key: 'A', text: 'kehidupan manusia bersifat dinamis sehingga selalu bergerak mengikuti zaman, ada unsur yang berganti dan ada pula yang bertahan sebagai warisan yang terus dijalani' },
+      { key: 'B', text: 'manusia tidak belajar dari pengalaman masa lalu sehingga mengulang kebiasaan lama sambil sesekali mencoba hal baru tanpa pertimbangan yang matang sama sekali' },
+      { key: 'C', text: 'kehidupan manusia dipengaruhi faktor alam seperti iklim dan keadaan geografis sehingga perubahan maupun keberlanjutannya semata-mata ditentukan oleh kondisi lingkungan tempat tinggalnya' },
+      { key: 'D', text: 'manusia tidak dapat memprediksi masa depan sehingga setiap perubahan datang tiba-tiba, sementara kebiasaan yang bertahan hanyalah kebetulan yang tidak dapat dijelaskan' },
+      { key: 'E', text: 'manusia selalu ingin meningkatkan taraf kehidupannya sehingga terus mengubah cara hidup, sedangkan kebiasaan yang bertahan dianggap hambatan yang harus segera ditinggalkan' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-7',
+    number: 7,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 7,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (pernyataan ilustrasi)',
+    stimulusText:
+      'Tim peneliti mencatat lima keterangan tentang perkembangan sebuah kota pelabuhan dari masa ke masa.\n1) Kehidupan masyarakat pelabuhan itu bersifat dinamis sehingga terus bergerak mengikuti perkembangan zaman.\n2) Jumlah penduduk di kawasan tersebut bertambah dengan sangat cepat.\n3) Perubahan yang terjadi dalam kehidupan masyarakat berkaitan erat dengan hubungan sebab dan akibat.\n4) Unsur sebab dan akibat itulah yang mendorong berlangsungnya proses perubahan dalam kehidupan mereka.\n5) Terjadi pertentangan antara nilai dan norma lama dengan yang baru dalam pergaulan bermasyarakat.',
+    prompt:
+      'Dengan menimbang kelima keterangan tim peneliti tersebut, kombinasi nomor yang paling tepat berkaitan dengan konsep keberlanjutan dalam sejarah pada perkembangan kota pelabuhan itu adalah ....',
+    options: [
+      { key: 'A', text: 'nomor 1), 2), dan 3), karena ketiganya menggambarkan gerak kehidupan yang terus berlangsung dan saling bersambung dari satu masa ke masa berikutnya' },
+      { key: 'B', text: 'nomor 1), 3), dan 4), karena ketiganya menunjukkan bahwa kehidupan manusia dinamis dan rangkaian sebab akibat membuat setiap keadaan bersambung dengan keadaan sebelumnya secara berkesinambungan' },
+      { key: 'C', text: 'nomor 2), 3), dan 4), karena ketiganya menampilkan pertumbuhan penduduk dan hubungan sebab akibat yang membuat kehidupan masyarakat terus berkembang dari waktu ke waktu' },
+      { key: 'D', text: 'nomor 2), 4), dan 5), karena ketiganya menyoroti pertambahan penduduk, proses perubahan, dan pertentangan nilai yang menyebabkan keadaan masyarakat bersinambungan melewati beberapa generasi' },
+      { key: 'E', text: 'nomor 3), 4), dan 5), karena ketiganya menjelaskan hubungan sebab akibat serta pertentangan nilai dan norma yang terus mewarnai perjalanan kehidupan bermasyarakat' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-8',
+    number: 8,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 8,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data ilustrasi)',
+    stimulusText: 'Tiga kelompok siswa menyusun makalah tentang Reformasi 1998. Guru meminta kelas menilai cara penyajian ketiganya.',
+    stimulusTable: {
+      headers: ['Draf', 'Cara penyajian'],
+      rows: [
+        ['Draf 1', 'Memaparkan kejadian dari awal krisis moneter 1997 hingga pengunduran diri presiden pada Mei 1998 menurut urutan bulan dan tahun.'],
+        ['Draf 2', 'Menjelaskan bahwa krisis ekonomi menyebabkan kenaikan harga, kenaikan harga memicu unjuk rasa, dan unjuk rasa menyebabkan pergantian kekuasaan.'],
+        ['Draf 3', 'Menguraikan keadaan pada kurun 1998 melalui aspek sosial, ekonomi, politik, dan hubungan internasional yang berlangsung bersamaan.'],
+      ],
+    },
+    prompt:
+      'Dengan mengevaluasi ketiga draf, cara berpikir sejarah yang diterapkan pada Draf 3 karena membedah satu kurun waktu terbatas dari banyak aspek tepat disebut ....',
+    options: [
+      { key: 'A', text: 'diakronis, sebab uraian bergerak mengikuti urutan waktu yang panjang dari satu fase ke fase berikutnya untuk melihat perubahan dan keberlanjutan peristiwa dari masa ke masa' },
+      { key: 'B', text: 'kausalitas, sebab uraian berfokus menelusuri rantai sebab dan akibat sehingga satu kejadian dijelaskan sebagai akibat langsung dari kejadian sebelumnya secara berurutan' },
+      { key: 'C', text: 'sinkronis, sebab uraian membedah satu peristiwa dalam kurun waktu terbatas melalui berbagai aspek kehidupan yang berlangsung bersamaan, seperti sosial, ekonomi, politik, dan hubungan internasional' },
+      { key: 'D', text: 'generalisasi, sebab uraian menarik kesimpulan umum dari sejumlah peristiwa berbeda sehingga ciri khas tiap peristiwa dilebur menjadi pola yang berlaku bagi semua kejadian serupa' },
+      { key: 'E', text: 'kronologi, sebab uraian menyusun kejadian berdasarkan tanggal dan tahun secara runtut sehingga pembaca dapat mengikuti urutan waktu tanpa pembahasan mendalam tentang berbagai aspeknya' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-9',
+    number: 9,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 9,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Tim peneliti sebuah program studi sejarah menyusun kajian berjudul “Perkembangan Pelabuhan Sunda Kelapa dari Awal Abad XX hingga Kini”. Mereka menelusuri perubahan fungsi pelabuhan, pengelolanya, dan jenis barang yang diangkut dari satu periode ke periode berikutnya, lalu membandingkan keadaan antarperiode untuk melihat arah perubahannya.',
+    prompt:
+      'Dengan mencermati pendekatan kajian tim peneliti tersebut pada pelabuhan itu, pernyataan yang paling tidak dapat dibenarkan sebagai ciri konsep berpikir diakronik adalah ....',
+    options: [
+      { key: 'A', text: 'mengkaji peristiwa dengan memperhatikan berlalunya masa atau waktu sehingga perkembangan sebuah kejadian dapat ditelusuri dari satu periode ke periode berikutnya secara runtut' },
+      { key: 'B', text: 'bersifat kaku atau statis karena melihat peristiwa sebagai potret tetap pada satu titik waktu tanpa memperhatikan perubahan yang berlangsung sesudahnya' },
+      { key: 'C', text: 'memusatkan perhatian pada peristiwa sejarahnya sendiri, yaitu rangkaian kejadian yang berkelanjutan, bukan pada struktur atau keadaan di sekitarnya pada satu waktu tertentu' },
+      { key: 'D', text: 'bersifat historis dan komparatif sehingga memungkinkan pembandingan keadaan suatu masyarakat pada masa-masa yang berbeda untuk melihat arah perubahan yang dialaminya' },
+      { key: 'E', text: 'memiliki jangkauan kajian yang memanjang pada rentang waktu yang panjang sehingga peneliti dapat mengikuti kesinambungan peristiwa dari awal kemunculan hingga akhirnya' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-10',
+    number: 10,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 10,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel)',
+    stimulusText: 'Seorang siswa menyusun lini masa dasar negara Indonesia untuk tugas kelompok.',
+    stimulusTable: {
+      headers: ['Tanggal', 'Peristiwa'],
+      rows: [
+        ['27 Desember 1949', 'Belanda mengakui RIS sebagai negara merdeka dan berdaulat; Konstitusi RIS menjadi dasar negara.'],
+        ['17 Agustus 1950', 'Konstitusi RIS tidak lagi berlaku dan diganti dengan UUDS 1950.'],
+        ['21 Februari 1957', 'Presiden Soekarno memperkenalkan konsepsi mengenai dasar negara.'],
+        ['5 Juli 1959', 'Indonesia kembali menggunakan UUD 1945.'],
+      ],
+    },
+    prompt:
+      'Setelah menelaah lini masa tersebut, argumen yang paling kuat untuk menyimpulkan bahwa penyajiannya memakai cara berpikir diakronis dan bukan sinkronis ialah ....',
+    options: [
+      { key: 'A', text: 'memaparkan peristiwa dari berbagai tempat sekaligus mengikuti urutan waktu sehingga pembaca dapat membandingkan keadaan antarwilayah pada setiap tahun yang disebutkan dalam uraian' },
+      { key: 'B', text: 'memaparkan peristiwa secara berurutan dari waktu ke waktu dengan fokus ruang yang terbatas sehingga perkembangan dasar negara dapat ditelusuri sebagai satu rangkaian yang bergerak' },
+      { key: 'C', text: 'memaparkan banyak tempat pada satu masa tertentu tanpa urutan sehingga pembaca memperoleh gambaran luas tentang keadaan berbagai wilayah pada saat yang bersamaan' },
+      { key: 'D', text: 'menyajikan peristiwa secara mendatar tanpa memperhatikan perkembangan waktu sehingga setiap tahun diperlakukan sebagai kejadian terpisah yang tidak berhubungan satu sama lain' },
+      { key: 'E', text: 'menitikberatkan lokasi dan wilayah terjadinya peristiwa sehingga uraian lebih banyak membahas letak geografis daripada urutan perubahan dasar negara dari tahun ke tahun' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-11',
+    number: 11,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 11,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data ilustrasi)',
+    stimulusText: 'Lisa meneliti sejarah budi daya ikan laut di Desa A. Ia hanya memakai data dari tempat budi daya di desa itu dan tidak membandingkannya dengan desa lain.',
+    stimulusTable: {
+      headers: ['Tahun', 'Teknik budi daya', 'Hasil panen (ton)'],
+      rows: [
+        ['1990', 'Keramba bambu sederhana', '12'],
+        ['2005', 'Keramba jaring apung', '35'],
+        ['2020', 'Keramba jaring apung dengan pakan pabrik', '58'],
+      ],
+    },
+    prompt:
+      'Dengan menimbang cara Lisa memusatkan telaah pada satu desa dari masa ke masa tanpa perbandingan wilayah lain, cara berpikir sejarah yang diterapkannya ialah ....',
+    options: [
+      { key: 'A', text: 'diakronis, karena kajian memanjang mengikuti perubahan di satu tempat dari waktu ke waktu tanpa membandingkannya dengan keadaan di tempat budi daya lainnya' },
+      { key: 'B', text: 'sinkronis, karena kajian meluas ke banyak aspek dan banyak tempat pada satu masa sehingga perbandingan antarwilayah menjadi dasar utama penarikan kesimpulannya' },
+      { key: 'C', text: 'periodisasi, karena kajian bertujuan membagi rentang waktu panjang menjadi babak-babak berdasarkan ciri tertentu, bukan menelusuri perubahan pada satu lokasi saja' },
+      { key: 'D', text: 'kausalitas, karena kajian menitikberatkan pencarian penyebab dan akibat antarkejadian sehingga urutan waktu dan batas wilayah penelitian tidak lagi menjadi pertimbangan utama' },
+      { key: 'E', text: 'kronik, karena kajian hanya mencatat kejadian secara berurutan tanpa analisis sehingga fokusnya terbatas pada daftar tanggal dan peristiwa tanpa penafsiran peneliti' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-12',
+    number: 12,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 12,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel)',
+    stimulusText: 'Wilda menyusun kerangka tulisan tentang Perang Diponegoro. Setiap bagian ia uraikan berdasarkan urutan waktu dan tempat, kemudian ia jelaskan bagaimana keadaan satu bagian berkembang menjadi bagian berikutnya.',
+    stimulusTable: {
+      headers: ['Waktu', 'Tempat', 'Peristiwa'],
+      rows: [
+        ['1825', 'Tegalrejo', 'Perang pecah setelah patok dipasang di tanah leluhur Pangeran Diponegoro.'],
+        ['1825–1830', 'Selarong dan sekitarnya', 'Perang gerilya dipimpin dari markas-markas Pangeran Diponegoro.'],
+        ['28 Maret 1830', 'Magelang', 'Pangeran Diponegoro ditangkap saat perundingan.'],
+      ],
+    },
+    prompt:
+      'Dengan menilai pendekatan Wilda yang menyusun peristiwa menurut urutan waktu dan tempat secara runtut, sifat sejarah yang paling tepat tercermin di dalamnya disebut ....',
+    options: [
+      { key: 'A', text: 'diakronis, sebab peristiwa ditelaah memanjang dalam waktu untuk memahami proses perkembangan dan perubahannya dari satu fase ke fase berikutnya secara berkesinambungan' },
+      { key: 'B', text: 'ideografis, sebab peristiwa digambarkan secara deskriptif menurut kekhasan tiap kejadian tanpa upaya menarik hukum umum yang berlaku bagi semua peristiwa lain' },
+      { key: 'C', text: 'unik, sebab peristiwa hanya terjadi satu kali dan tidak ada kejadian lain yang sama persis dalam waktu serta tempat yang serupa' },
+      { key: 'D', text: 'empiris, sebab peristiwa didasarkan pada pengalaman nyata manusia yang dapat dibuktikan melalui sumber sehingga uraian bertumpu pada fakta yang dapat diuji kebenarannya' },
+      { key: 'E', text: 'kronologis, sebab peristiwa hanya dijajarkan menurut tanggal terjadinya tanpa penjelasan tentang proses perkembangan dan perubahan yang melatarbelakangi pergantian satu kejadian ke kejadian lain' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-13',
+    number: 13,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 13,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Dalam presentasi tentang peristiwa Mei 1998, seorang murid menjelaskan kerusuhan tersebut menggunakan konsep ilmu sosial lain, yaitu lapisan masyarakat, kesenjangan antarkelompok, dan perilaku massa. Ia tidak menyebut kapan setiap kejadian berlangsung dan tidak menunjukkan bagaimana satu kejadian berlanjut ke kejadian berikutnya.',
+    prompt:
+      'Dengan mengevaluasi presentasi murid tersebut, cara berpikir yang digunakan, yang tidak termasuk cara berpikir sejarah karena tidak menekankan aspek kronologis, adalah ....',
+    options: [
+      { key: 'A', text: 'diakronis, yaitu cara menelaah peristiwa memanjang dalam waktu untuk mengetahui proses perubahan dan kesinambungan dari satu masa ke masa berikutnya dengan memperhatikan urutannya' },
+      { key: 'B', text: 'sinkronis, yaitu cara menelaah peristiwa secara meluas pada satu kurun waktu terbatas melalui banyak aspek kehidupan yang berlangsung bersamaan di tengah masyarakat' },
+      { key: 'C', text: 'kausalitas, yaitu cara menelaah peristiwa dengan menelusuri sebab dan akibat yang menghubungkan satu kejadian dengan kejadian lain dalam alur perkembangan sejarah' },
+      { key: 'D', text: 'sosiologi, yaitu pendekatan ilmu sosial lain yang meneliti struktur dan hubungan masyarakat tanpa menekankan urutan kronologis sehingga berada di luar cara berpikir sejarah' },
+      { key: 'E', text: 'kronologis, yaitu cara menyusun peristiwa menurut urutan waktu terjadinya sehingga rangkaian kejadian dapat dilihat dari awal hingga akhir secara runtut dan jelas' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-14',
+    number: 14,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 14,
+    type: 'PG',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (Data tabel)',
+    stimulusText: 'Siswa diminta menyusun lembar kerja tentang detik-detik menjelang Proklamasi. Berikut hasil susunan salah satu kelompok.',
+    stimulusTable: {
+      headers: ['Tanggal (1945)', 'Peristiwa'],
+      rows: [
+        ['6 Agustus', 'Amerika mengebom Hiroshima, kota penting di Jepang.'],
+        ['9 Agustus', 'Amerika mengebom Nagasaki, kota penting lain di Jepang.'],
+        ['15 Agustus', 'Jepang menyerah kepada blok Amerika; Sutan Syahrir mengetahui berita tersebut.'],
+        ['16 Agustus', 'Golongan Muda mendesak Bung Karno di Rengasdengklok agar segera memproklamasikan kemerdekaan.'],
+        ['17 Agustus', 'Teks proklamasi dibacakan.'],
+      ],
+    },
+    prompt:
+      'Jika diminta merumuskan istilah yang paling tepat bagi pola penyusunan rangkaian peristiwa dalam tabel tersebut, istilah yang paling sesuai adalah ....',
+    options: [
+      { key: 'A', text: 'tambo, yaitu naskah sejarah tradisional Minangkabau yang memadukan kisah asal-usul, silsilah, dan adat dengan unsur legenda sehingga tidak disusun dengan urutan tanggal yang tegas' },
+      { key: 'B', text: 'kronik, yaitu catatan peristiwa yang ditulis orang sezaman menurut pengamatan langsungnya tanpa penafsiran mendalam sehingga tampil sebagai catatan harian atau laporan kejadian' },
+      { key: 'C', text: 'babad, yaitu karya sejarah tradisional Jawa berbentuk tembang atau prosa yang menonjolkan raja dan keluarganya serta bercampur dengan unsur mitos dan keajaiban' },
+      { key: 'D', text: 'kronologi, yaitu susunan peristiwa menurut urutan waktu terjadinya sehingga hubungan antara awal, perkembangan, dan akhir kejadian dari tanggal ke tanggal dapat diikuti secara runtut' },
+      { key: 'E', text: 'periodisasi, yaitu pembagian rentang waktu panjang menjadi babak-babak berdasarkan ciri tertentu sehingga peristiwa dikelompokkan ke dalam masa-masa yang memiliki karakteristik serupa' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-15',
+    number: 15,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 15,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Catatan harian seorang pembaca: “Malam ini saya membaca memoar seorang tokoh pergerakan. Tanpa beranjak dari kursi, saya seperti diajak menyusuri kota-kota yang belum pernah saya kunjungi dan menyaksikan kejadian yang tidak pernah saya alami. Saya lupa waktu, dan hati terasa puas serta senang setelah tiap bab selesai dibaca.”',
+    prompt:
+      'Dengan menimbang pengalaman pembaca dalam catatan harian tersebut, penilaian yang paling tepat tentang kegunaan sejarah yang sedang dirasakannya pada malam itu adalah kegunaan ....',
+    options: [
+      { key: 'A', text: 'edukatif, sebab sejarah memberikan pelajaran dan kearifan dari pengalaman masa lalu yang dapat dijadikan pedoman dalam mendidik karakter generasi muda' },
+      { key: 'B', text: 'inspiratif, sebab kisah perjuangan tokoh masa lalu menumbuhkan semangat dan keteladanan sehingga pembaca terdorong meneladani sikap pantang menyerah mereka dalam kehidupan sehari-hari' },
+      { key: 'C', text: 'instruktif, sebab sejarah dipakai sebagai bahan ajar pada bidang tertentu sehingga pengetahuan masa lalu menunjang penguasaan keterampilan atau materi pelajaran lain' },
+      { key: 'D', text: 'rekreatif, sebab membaca sejarah memberi kesenangan dan kepuasan batin karena pembaca dibawa menjelajahi ruang dan waktu melalui kisah tanpa harus beranjak dari tempatnya' },
+      { key: 'E', text: 'aspiratif, sebab sejarah menampung dan menyalurkan keinginan serta harapan masyarakat sehingga menjadi dasar penyusunan kebijakan yang sesuai dengan kehendak banyak orang' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-16',
+    number: 16,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 16,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Poster di perpustakaan menjelaskan tiga fungsi ilmu sejarah. Fungsi rekreatif memberi kesenangan dan kepuasan batin saat menikmati kisah masa lampau. Fungsi inspiratif menumbuhkan semangat dan keteladanan dari kisah para tokoh. Fungsi instruktif menjadikan sejarah bahan pengajaran bagi bidang pengetahuan atau keterampilan lain.',
+    prompt:
+      'Berdasarkan penjelasan pada poster, contoh yang paling tepat menunjukkan fungsi rekreatif sejarah dan sekaligus dapat dibedakan dari fungsi lainnya ditunjukkan oleh pernyataan ....',
+    options: [
+      { key: 'A', text: 'guru Pendidikan Pancasila dan Kewarganegaraan menguraikan sistem pemerintahan pada era Demokrasi Terpimpin saat membahas materi pemerintahan Indonesia agar siswa memahami perkembangan sistem politik negaranya' },
+      { key: 'B', text: 'masyarakat Indonesia mempelajari masa Kebangkitan Nasional pada awal abad XX untuk menumbuhkan dan mengembangkan semangat nasionalisme yang menjadi pegangan dalam menghadapi tantangan zaman sekarang' },
+      { key: 'C', text: 'guru biologi menguraikan sejarah munculnya dan berkembangnya manusia purba ketika membahas materi evolusi manusia sehingga pemahaman siswa terhadap konsep evolusi menjadi lebih lengkap' },
+      { key: 'D', text: 'ikrar Sumpah Pemuda 1928 memotivasi para pemuda sekarang untuk mengharumkan nama bangsa melalui beragam prestasi di bidang akademik, olahraga, maupun kesenian tingkat nasional hingga internasional' },
+      { key: 'E', text: 'ketika membaca karya Mohammad Hatta berjudul Berjuang dan Dibuang, pembaca seakan-akan larut dalam alur kisah perjuangan sehingga merasakan kesenangan dan kepuasan batin yang mendalam' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-17',
+    number: 17,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 17,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Catatan kerja Ardhea untuk penelitian peralihan kekuasaan dari Orde Baru ke Reformasi: “Hari ini di perpustakaan daerah saya mencari buku, kumpulan surat kabar, dan arsip yang membahas peralihan tersebut. Saya mencatat judul, penerbit, dan letak penyimpanannya, tetapi belum membaca isinya dengan teliti.”',
+    prompt:
+      'Dengan mengevaluasi kegiatan Ardhea di perpustakaan daerah pada hari itu, tahap penelitian sejarah yang paling tepat menggambarkan aktivitasnya, sebelum sumber diuji, ialah ....',
+    options: [
+      { key: 'A', text: 'heuristik, yaitu tahap mencari dan mengumpulkan sumber sejarah, baik tertulis, lisan, maupun benda, yang berkaitan dengan peristiwa peralihan kekuasaan yang akan diteliti oleh Ardhea' },
+      { key: 'B', text: 'ekskavasi, yaitu kegiatan penggalian situs untuk menemukan peninggalan benda purbakala di dalam tanah, yang bukan merupakan tahap dalam penelitian dokumen di perpustakaan' },
+      { key: 'C', text: 'interpretasi, yaitu tahap menafsirkan fakta-fakta yang telah teruji dan menghubungkannya satu sama lain sehingga membentuk rangkaian peristiwa yang bermakna dan dapat dipahami' },
+      { key: 'D', text: 'historiografi, yaitu tahap akhir penelitian ketika hasil penafsiran dituliskan menjadi kisah sejarah yang runtut, sistematis, dan dapat dipertanggungjawabkan kepada para pembaca' },
+      { key: 'E', text: 'verifikasi, yaitu tahap menguji keaslian sumber melalui kritik eksternal dan kredibilitas isi sumber melalui kritik internal sebelum sumber tersebut dipakai untuk menyusun uraian' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-18',
+    number: 18,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 18,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Aya mewawancarai kakek buyutnya, mantan prajurit gerilya di bawah pimpinan Jenderal Sudirman. Cuplikan wawancara: “Waktu itu kami berjalan malam hari menembus hutan dan sering menahan lapar. Saya sendiri yang membawa surat perintah untuk komandan kompi. Semua itu saya alami dan saksikan dengan mata kepala saya sendiri.”',
+    prompt:
+      'Dengan memperhatikan kedudukan kakek buyut Aya terhadap peristiwa gerilya itu, informasi hasil wawancara tersebut berdasarkan sifatnya paling tepat digolongkan sebagai sumber ....',
+    options: [
+      { key: 'A', text: 'tersier, sebab informasi diperoleh dari ringkasan buku pelajaran atau ensiklopedia yang merangkum banyak karya lain sehingga jarak penyaji dengan peristiwa sangat jauh' },
+      { key: 'B', text: 'primer, sebab informasi disampaikan langsung oleh pelaku yang mengalami dan menyaksikan sendiri peristiwa itu sehingga kesaksiannya bersumber dari pengalaman yang dialami secara langsung' },
+      { key: 'C', text: 'benda, sebab informasi berasal dari artefak, bangunan, atau peninggalan fisik lain yang dapat diamati bentuknya dan menjadi bukti keberadaan suatu peristiwa masa lalu' },
+      { key: 'D', text: 'tertulis, sebab informasi tertuang dalam dokumen, arsip, atau surat kabar yang dapat dibaca ulang dan disimpan sebagai catatan resmi dari peristiwa yang telah berlalu' },
+      { key: 'E', text: 'sekunder, sebab informasi disampaikan oleh orang yang tidak hadir ketika peristiwa terjadi, melainkan mendengar atau membaca dari pihak lain kemudian menceritakannya kembali' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-19',
+    number: 19,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 19,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Lisa, mahasiswa jurusan ilmu sejarah, meneliti kerusuhan Mei 1998 di Surakarta. Ia memahami bahwa sumber primer berasal dari pelaku atau saksi sezaman yang mengalami peristiwa secara langsung, sedangkan sumber sekunder disusun oleh orang yang tidak hadir saat peristiwa dan bertumpu pada sumber lain. Kini Lisa memilah lima bahan yang telah ia kumpulkan.',
+    prompt:
+      'Berdasarkan kriteria tersebut, sumber yang paling tepat dipilih Lisa sebagai sumber sekunder untuk penelitiannya tentang kerusuhan Mei 1998 di Surakarta adalah ....',
+    options: [
+      { key: 'A', text: 'catatan harian pribadi seorang demonstran yang ikut turun ke jalan pada kerusuhan Mei 1998 di Surakarta dan menuliskan pengalamannya sendiri sehari setelah kejadian' },
+      { key: 'B', text: 'rekaman wawancara dengan salah seorang korban kerusuhan Mei 1998 di Surakarta yang menceritakan pengalaman dan penderitaan yang dialaminya secara langsung pada saat kejadian berlangsung' },
+      { key: 'C', text: 'surat kabar lokal yang terbit pada Mei 1998 dan memuat pemberitaan kerusuhan yang ditulis wartawan sezaman ketika peristiwa itu baru saja terjadi di Surakarta' },
+      { key: 'D', text: 'laporan penelitian seorang mahasiswa tentang kerusuhan Mei 1998 di Surakarta yang disusun dengan menggabungkan berbagai kesaksian dan dokumen tanpa penulisnya hadir saat peristiwa berlangsung' },
+      { key: 'E', text: 'keterangan lisan seorang aparat keamanan yang bertugas di lapangan pada kerusuhan Mei 1998 di Surakarta dan menyaksikan sendiri jalannya peristiwa tersebut dari awal hingga akhir' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-20',
+    number: 20,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 20,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (pernyataan)',
+    stimulusText:
+      'Sumber sejarah memegang kedudukan penting karena tanpa sumber, kejadian masa lalu tidak dapat direkonstruksi ulang. Seorang guru meminta siswa menilai empat pernyataan tentang tujuan penulisan sumber sejarah.\n1) Menuliskan cerita yang berpusat pada raja.\n2) Meningkatkan kredibilitas penelitian yang dilakukan.\n3) Bersifat anakronisme, yaitu menempatkan unsur yang tidak sesuai dengan zamannya.\n4) Menjadi bukti bahwa peristiwa sejarah pernah terjadi.',
+    prompt:
+      'Dengan menilai keempat pernyataan tersebut, kombinasi yang paling tepat sebagai tujuan penulisan sumber sejarah dalam rekonstruksi masa lalu ditunjukkan oleh nomor ....',
+    options: [
+      { key: 'A', text: '1) dan 2), karena sumber sejarah ditulis untuk memusatkan kisah pada raja sekaligus menambah tingkat kepercayaan terhadap hasil penelitian yang dilakukan oleh sejarawan' },
+      { key: 'B', text: '3) dan 4), karena sumber sejarah dibuat dengan mencampurkan unsur yang keliru zamannya sekaligus menjadi bukti bahwa peristiwa sejarah itu benar-benar pernah berlangsung' },
+      { key: 'C', text: '2) dan 4), karena sumber sejarah dipakai untuk menambah kredibilitas penelitian serta menjadi bukti nyata bahwa suatu peristiwa sejarah memang pernah terjadi pada masa lampau' },
+      { key: 'D', text: '1) dan 3), karena sumber sejarah disusun untuk memusatkan cerita pada tokoh raja sekaligus menyisipkan unsur yang tidak sesuai dengan zamannya demi menarik pembaca' },
+      { key: 'E', text: '1) dan 4), karena sumber sejarah menonjolkan peran raja dalam penceritaan dan sekaligus dijadikan bukti bahwa suatu kejadian pada masa lampau benar-benar pernah terjadi' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-21',
+    number: 21,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 21,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel ilustrasi)',
+    stimulusText: 'Berikut ringkasan catatan kerja seorang sejarawan yang meneliti kehidupan masyarakat pada masa penjajahan Belanda.',
+    stimulusTable: {
+      headers: ['Hari', 'Kegiatan'],
+      rows: [
+        ['1–2', 'Mencari dan mengumpulkan dokumen peninggalan penjajahan Belanda di arsip.'],
+        ['3', 'Memeriksa jenis kertas, tinta, dan tanda tangan pada dokumen untuk memastikan keasliannya.'],
+        ['4', 'Menafsirkan makna di balik tulisan dalam dokumen dan membandingkannya dengan catatan sejarah lain.'],
+        ['5', 'Mulai menuliskan hasil penelitian menjadi sebuah kisah.'],
+      ],
+    },
+    prompt:
+      'Dengan menilai seluruh catatan kerja tersebut, kegiatan sejarawan pada hari keempat mencerminkan tahap dalam metode sejarah yang paling tepat disebut ....',
+    options: [
+      { key: 'A', text: 'heuristik, yaitu tahap mencari dan mengumpulkan berbagai sumber sejarah yang berkaitan dengan peristiwa yang diteliti sebelum sumber tersebut diperiksa dan dipakai untuk menyusun uraian' },
+      { key: 'B', text: 'kritik, yaitu tahap menguji keaslian dan kredibilitas sumber melalui pemeriksaan bentuk fisik maupun isinya agar hanya sumber yang dapat dipercaya yang digunakan oleh peneliti' },
+      { key: 'C', text: 'interpretasi, yaitu tahap menafsirkan makna sumber yang telah teruji dan membandingkannya dengan keterangan lain sehingga fakta dapat dihubungkan menjadi rangkaian peristiwa yang bermakna' },
+      { key: 'D', text: 'historiografi, yaitu tahap menuliskan hasil penelitian menjadi kisah sejarah yang runtut dan sistematis sehingga dapat dibaca serta dipertanggungjawabkan kepada masyarakat pembaca' },
+      { key: 'E', text: 'kronologi, yaitu penyusunan urutan waktu kejadian yang berfungsi sebagai kerangka waktu penulisan, tetapi bukan salah satu tahap utama dalam metode penelitian sejarah' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-22',
+    number: 22,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 22,
+    type: 'PG',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Dua siswa menuliskan kembali peristiwa pertempuran yang sama. Naskah pertama: “Pertempuran dimulai pukul 06.00, berakhir pukul 14.00, dan menewaskan 120 orang.” Naskah kedua: “Fajar belum sempurna ketika dentuman pertama terdengar, warga merunduk di balik tembok, dan ibu-ibu menyiapkan nasi bungkus bagi para pemuda yang berjaga.” Kedua naskah memakai sumber yang sama dan sama-sama benar secara data.',
+    prompt:
+      'Jika kamu diminta merumuskan tolok ukur keberhasilan sejarawan dalam tahap historiografi berdasarkan kedua naskah, tolok ukur yang paling tepat adalah apabila ....',
+    options: [
+      { key: 'A', text: 'mengungkapkan berbagai sumber sejarah yang relevan secara lengkap sehingga pembaca dapat menelusuri seluruh bahan rujukan yang digunakan penulis dalam menyusun kisahnya dengan teliti' },
+      { key: 'B', text: 'menginspirasi pembaca untuk melakukan penelitian lanjutan sehingga tulisan tersebut menjadi pemicu lahirnya kajian baru yang memperdalam pengetahuan tentang peristiwa sejarah yang diceritakan' },
+      { key: 'C', text: 'menggunakan bahasa yang sederhana dan mudah dimengerti sehingga pembaca dari berbagai kalangan dapat memahami isi kisah tanpa kesulitan memahami istilah ilmiah yang rumit' },
+      { key: 'D', text: 'membuat pembaca merasa seolah-olah hidup pada zaman yang digambarkan dalam kisah sehingga suasana, tokoh, dan peristiwa terasa nyata serta dapat dihayati secara mendalam' },
+      { key: 'E', text: 'memperhatikan kaidah bahasa Indonesia yang baik dan benar sehingga ejaan, tata kalimat, serta pilihan kata dalam tulisan sesuai dengan aturan kebahasaan yang berlaku' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-23',
+    number: 23,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 23,
+    type: 'PG',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Seorang peneliti merancang kajian tentang Pemberontakan Petani Banten 1888. Ia tidak hanya memakai ilmu sejarah, tetapi juga meminjam konsep sosiologi untuk memahami struktur masyarakat, antropologi untuk memahami kepercayaan, serta ilmu ekonomi untuk memahami beban pajak. Hasilnya menjelaskan peristiwa itu dari banyak segi sekaligus.',
+    prompt:
+      'Dari rancangan penelitian yang disusun peneliti tersebut, rumuskan simpulan yang paling tepat mengenai makna sifat multidimensional dalam penulisan karya sejarah ilmiah, yaitu bahwa ....',
+    options: [
+      { key: 'A', text: 'sejarah ditulis dengan meminjam berbagai macam disiplin ilmu, seperti sosiologi, ekonomi, dan antropologi, sehingga peristiwa dapat dijelaskan dari banyak segi secara lebih utuh' },
+      { key: 'B', text: 'penulisan sejarah hanya memakai pendekatan ilmu sejarah sendiri sehingga seluruh penjelasan bersandar pada metode dan konsep sejarah tanpa bantuan ilmu lain di luar bidangnya' },
+      { key: 'C', text: 'penulisan sejarah dikerjakan oleh banyak orang sekaligus sehingga satu naskah merupakan hasil kerja sama beberapa penulis yang membagi tugas penelitian berdasarkan bagian peristiwa' },
+      { key: 'D', text: 'sejarah ditulis dengan memakai berbagai macam sumber, seperti arsip, wawancara, dan benda peninggalan, sehingga kumpulan bukti yang beragam menjadi dasar utama rekonstruksi peristiwa' },
+      { key: 'E', text: 'sejarah ditulis dengan menaati aturan internasional yang berlaku seragam di seluruh negara sehingga bentuk dan isi penulisannya harus sama bagi para sejarawan dari mana pun' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-24',
+    number: 24,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 24,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Kutipan ilustrasi)',
+    stimulusText:
+      'Kutipan dari sebuah naskah sejarah tradisional: “Ketika sang raja dinobatkan, langit bergemuruh dan cahaya turun ke atas singgasana. Para pendeta bersaksi bahwa beliau titisan dewa yang tak terkalahkan. Seluruh rakyat bersujud, sebab sabda sang raja adalah hukum.”',
+    prompt:
+      'Dengan menimbang isi kutipan, tujuan paling masuk akal penulis historiografi tradisional menekankan unsur supranatural dalam penulisannya, sebagaimana tampak pada kutipan tersebut, adalah ....',
+    options: [
+      { key: 'A', text: 'menyesuaikan dengan keadaan zaman ketika masyarakat percaya pada kekuatan gaib sehingga tulisan mudah diterima oleh pembaca yang hidup pada masa itu' },
+      { key: 'B', text: 'mengikuti pola pikir penulis yang dibentuk oleh kepercayaan masa itu sehingga unsur gaib ikut masuk ke dalam tulisan tanpa disengaja oleh penulisnya' },
+      { key: 'C', text: 'memusatkan seluruh uraian pada raja atau keluarganya dengan menampilkan sang penguasa sebagai sosok sakti agar kekuasaan dan kewibawaannya dipandang sah oleh rakyat' },
+      { key: 'D', text: 'mengikuti pengaruh kehidupan di suatu daerah tertentu sehingga unsur adat dan kepercayaan setempat mewarnai isi tulisan secara dominan dari awal hingga akhir' },
+      { key: 'E', text: 'menjadikan penulisan sejarah lebih menarik untuk dibaca sehingga unsur ajaib dan luar biasa dipakai sebagai hiburan bagi para pembacanya di lingkungan istana' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-25',
+    number: 25,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 25,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Kutipan ilustrasi)',
+    stimulusText:
+      'Cuplikan tulisan tentang Sultan Hasanuddin: “Pada tahun 1653, Kerajaan Gowa-Tallo dipimpin seorang raja bernama Sultan Hasanuddin. Raja itu menolak bekerja sama dengan Belanda, membantu rakyat Maluku yang menentang Belanda, bahkan memerangi Sultan Buton yang bersahabat dengan Belanda. Keberaniannya menjadi teladan perjuangan bangsa.”',
+    prompt:
+      'Berdasarkan sudut pandang cuplikan terhadap Sultan Hasanuddin dan Belanda, jenis historiografi yang paling tepat mewakili tulisan tersebut sebagai contoh konkret adalah historiografi ....',
+    options: [
+      { key: 'A', text: 'tradisional, karena tulisan berpusat pada raja dan dipenuhi unsur gaib serta mitos untuk mengukuhkan kewibawaan penguasa kerajaan di mata rakyatnya pada masa kerajaan' },
+      { key: 'B', text: 'kolonial, karena tulisan disusun dari sudut pandang pemerintah Belanda yang menonjolkan kepentingan penjajah dan memandang para penentang kekuasaannya sebagai pemberontak atau pengacau keamanan' },
+      { key: 'C', text: 'nasional, karena tulisan disusun dari sudut pandang bangsa Indonesia yang menampilkan perlawanan terhadap Belanda sebagai perjuangan pahlawan dan menumbuhkan semangat kebangsaan di kalangan pembacanya' },
+      { key: 'D', text: 'modern, karena tulisan disusun dengan pendekatan multidimensional dan analisis kritis yang melibatkan banyak ilmu sosial serta menyoroti peran masyarakat kecil, bukan hanya tokoh besar' },
+      { key: 'E', text: 'lokal, karena tulisan hanya membahas peristiwa di satu daerah tertentu dengan sumber setempat sehingga cakupan pembahasannya tidak menyentuh kepentingan atau kesadaran bangsa secara keseluruhan' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-26',
+    number: 26,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 26,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Kutipan ilustrasi)',
+    stimulusText:
+      'Cuplikan ilustrasi laporan tahunan masa Hindia Belanda: “Tahun ini para pegawai Belanda berhasil memperluas perkebunan teh, membangun gedung residensi baru, dan menyelenggarakan pesta perayaan bagi masyarakat Eropa. Penduduk pribumi disebut sebagai tenaga kerja yang patuh. Pemerintah mencatat kemajuan besar bagi kehidupan kaum Belanda di tanah koloni.”',
+    prompt:
+      'Dari cuplikan tersebut, argumen paling kuat untuk menilai bahwa sebutan sejarah bangsa Belanda di Hindia Belanda lebih tepat daripada historiografi kolonial adalah karena ....',
+    options: [
+      { key: 'A', text: 'isi pembicaraan terutama berfokus pada bangsa Belanda, yakni kegiatan, kepentingan, dan kebijakan mereka, sedangkan bangsa Indonesia hanya muncul sebagai latar atau objek penceritaan' },
+      { key: 'B', text: 'tulisan menonjolkan kesengsaraan bangsa Indonesia di bawah penjajahan sehingga pembaca memperoleh gambaran tentang penderitaan rakyat akibat tekanan dan eksploitasi pemerintah kolonial' },
+      { key: 'C', text: 'tulisan menggambarkan usaha bangsa Belanda dalam menemukan Indonesia sehingga uraian lebih menyerupai kisah penjelajahan daripada riwayat perjalanan bangsa-bangsa yang menghuni nusantara' },
+      { key: 'D', text: 'tulisan menggambarkan kehidupan sehari-hari orang Belanda di perkebunan sehingga uraian hanya mencakup suasana tempat tinggal dan pekerjaan mereka dan tidak membahas kebijakan pemerintahan' },
+      { key: 'E', text: 'tulisan memaparkan upaya Belanda menyejahterakan bangsa Indonesia sehingga uraian memberi kesan bahwa penjajahan membawa kemakmuran bagi penduduk tanpa menyinggung kepentingan ekonomi penguasa kolonial' },
+    ],
+    maxScore: 2,
+  },
+  {
+    id: 'x-pg-27',
+    number: 27,
+    sectionLabel: 'A. Pilihan Ganda',
+    sectionNumber: 27,
+    type: 'PG',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel ilustrasi)',
+    stimulusText: 'Seorang guru membandingkan dua karya tulis sejarah di kelas.',
+    stimulusTable: {
+      headers: ['Aspek', 'Karya X', 'Karya Y'],
+      rows: [
+        ['Pusat pembahasan', 'Perundingan para pejabat dan pemimpin politik di ibu kota', 'Kehidupan petani, buruh, dan pemuka agama di pedesaan'],
+        ['Sumber', 'Pidato dan keputusan pemerintah', 'Arsip kolonial, cerita lisan setempat, dan catatan desa'],
+        ['Sudut pandang', 'Peristiwa dilihat dari tindakan tokoh-tokoh besar', 'Peristiwa dilihat dari pengalaman bangsa Indonesia sendiri'],
+      ],
+    },
+    prompt:
+      'Dengan mengevaluasi kedua karya tersebut, pernyataan yang paling tidak sesuai sebagai ciri historiografi Indonesia modern, sebagaimana tampak pada karya X, adalah ....',
+    options: [
+      { key: 'A', text: 'bersudut pandang Indonesiasentris, yaitu menempatkan bangsa Indonesia sebagai pelaku utama sehingga peristiwa dilihat dari kepentingan dan pengalaman masyarakat di nusantara, bukan penguasa asing' },
+      { key: 'B', text: 'berisi sejarah orang-orang besar atau sejarah politik semata sehingga peran rakyat kecil dan kehidupan sosial ekonomi masyarakat tidak mendapatkan tempat dalam uraian peristiwa sejarahnya' },
+      { key: 'C', text: 'bersifat kritis analitis karena sumber diuji dan peristiwa dijelaskan dengan penalaran ilmiah sehingga penulisnya tidak sekadar menyalin kisah dari tulisan terdahulu tanpa penilaian' },
+      { key: 'D', text: 'mengingat adanya pembangunan karakter dan bangsa sehingga penulisan sejarah turut membentuk jati diri dan rasa kebangsaan generasi muda melalui pemahaman terhadap perjalanan bangsanya' },
+      { key: 'E', text: 'menonjolkan peran bangsa Indonesia sebagai pelaku sejarah sehingga tokoh dan masyarakat lokal tampil sebagai penggerak peristiwa dan bukan sebagai pelengkap dalam kisah penguasa asing' },
+    ],
+    maxScore: 2,
+  },
+
+  // B. Pilihan Ganda Kompleks (28 - 32)
+  {
+    id: 'x-pgk-1',
+    number: 28,
+    sectionLabel: 'B. Pilihan Ganda Kompleks',
+    sectionNumber: 1,
+    type: 'PGK',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Panitia pameran sejarah sekolah menyusun poster berjudul “Apa Itu Sejarah?” dengan mengutip pendapat para ahli, yaitu Ibnu Khaldun, Herodotus, R.G. Collingwood, Kuntowijoyo, dan Nugroho Notosusanto. Sebelum dicetak, guru meminta siswa memeriksa agar tidak ada kutipan yang keliru, sebab setiap ahli memiliki pandangan berbeda mulai dari catatan umat manusia hingga tindakan manusia pada masa lampau.',
+    prompt:
+      'Dengan memeriksa ketepatan draf poster tersebut, pilihlah semua pernyataan yang benar tentang pengertian sejarah menurut para ahli yang dikutip panitia pameran sejarah! (Pilih lebih dari satu jawaban benar)',
+    options: [
+      { key: 'A', text: 'Ibnu Khaldun memandang sejarah sebagai catatan tentang umat manusia serta perubahan watak dan keadaan masyarakat yang terjadi dari masa ke masa dalam peradaban' },
+      { key: 'B', text: 'Herodotus memandang sejarah sebagai gerak lurus ke depan menuju tujuan yang sudah pasti sehingga seluruh peristiwa bergerak menuju akhir yang telah ditentukan sebelumnya' },
+      { key: 'C', text: 'R.G. Collingwood menyatakan bahwa sejarah merupakan penyelidikan terhadap hal-hal yang telah dilakukan oleh manusia pada masa lampau berdasarkan bukti yang dapat diperiksa' },
+      { key: 'D', text: 'Kuntowijoyo menekankan bahwa sejarah bersifat unik dan empiris karena berkaitan dengan peristiwa yang terjadi sekali saja dan dapat dibuktikan lewat pengalaman nyata manusia' },
+      { key: 'E', text: 'Nugroho Notosusanto menyebut sejarah sebagai catatan perjalanan tokoh peradaban dunia sehingga pembahasannya terbatas pada riwayat orang-orang besar dalam lintasan peradaban dunia' },
+    ],
+    maxScore: 3,
+  },
+  {
+    id: 'x-pgk-2',
+    number: 29,
+    sectionLabel: 'B. Pilihan Ganda Kompleks',
+    sectionNumber: 2,
+    type: 'PGK',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel ilustrasi)',
+    stimulusText: 'Seorang guru menyiapkan dua judul kajian tentang Candi Borobudur untuk melatih siswa membedakan pendekatan penulisan sejarah.',
+    stimulusTable: {
+      headers: ['Kajian', 'Judul', 'Cara menelaah'],
+      rows: [
+        ['Kajian 1', 'Perkembangan Candi Borobudur dari abad IX hingga sekarang', 'Menelusuri perubahan fungsi dan keadaan candi dari satu masa ke masa berikutnya.'],
+        ['Kajian 2', 'Kehidupan sosial, ekonomi, dan budaya masyarakat sekitar Borobudur pada abad IX', 'Memotret berbagai aspek kehidupan yang berlangsung bersamaan pada satu masa.'],
+      ],
+    },
+    prompt:
+      'Berdasarkan contoh penerapan pada tabel, pilihlah semua pernyataan yang tepat mengenai pendekatan diakronik dan sinkronik dalam penulisan sejarah yang dapat dibenarkan menurut konsepnya!',
+    options: [
+      { key: 'A', text: 'pendekatan diakronik lebih menekankan urutan waktu sehingga peristiwa dikaji memanjang dari satu masa ke masa lain untuk melihat proses perubahan dan keberlanjutan yang terjadi' },
+      { key: 'B', text: 'pendekatan sinkronik menggambarkan peristiwa secara meluas dalam ruang pada satu kurun waktu tertentu sehingga berbagai aspek kehidupan dapat dilihat bersama dalam satu potret keadaan' },
+      { key: 'C', text: 'pendekatan diakronik bersifat statis karena tidak memperhatikan perubahan sehingga setiap peristiwa dianggap berdiri sendiri dan tidak berhubungan dengan kejadian yang mendahului maupun mengikutinya' },
+      { key: 'D', text: 'pendekatan sinkronik biasanya dipakai dalam ilmu-ilmu sosial lain yang menelaah struktur masyarakat pada satu waktu tanpa terlalu menyoroti proses perkembangan dalam rentang waktu panjang' },
+      { key: 'E', text: 'pendekatan sinkronik menekankan periodisasi kronologis sehingga peristiwa selalu disusun berdasarkan pembabakan waktu secara berurutan dari periode paling awal hingga periode paling akhir' },
+    ],
+    maxScore: 3,
+  },
+  {
+    id: 'x-pgk-3',
+    number: 30,
+    sectionLabel: 'B. Pilihan Ganda Kompleks',
+    sectionNumber: 3,
+    type: 'PGK',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel)',
+    stimulusText: 'Dalam menyusun periodisasi sejarah Indonesia, para sejarawan memakai dasar pembabakan yang berbeda-beda. Perbedaan dasar itulah yang membuat hasil pembagian masa tidak sama.',
+    stimulusTable: {
+      headers: ['Tokoh', 'Dasar penyusunan periodisasi'],
+      rows: [
+        ['Prof. Dr. Soekanto', 'Aspek politik dalam perjalanan bangsa.'],
+        ['Prof. Dr. Sartono Kartodirdjo', 'Faktor ekonomi dan pengaruh dari luar.'],
+      ],
+    },
+    prompt:
+      'Dengan membandingkan dasar penyusunan kedua tokoh pada tabel, pilihlah semua pernyataan yang tepat mengenai perbedaan mendasar pandangan Soekanto dan Sartono Kartodirdjo dalam menyusun periodisasi!',
+    options: [
+      { key: 'A', text: 'Soekanto menyusun periodisasi dengan menekankan aspek ketatanegaraan, yaitu perubahan bentuk dan sistem pemerintahan sehingga pembabakan waktu mengikuti peralihan kekuasaan politik di Indonesia' },
+      { key: 'B', text: 'Soekanto menyusun periodisasi dengan menekankan faktor ekonomi dan budaya sehingga pembabakan waktu mengikuti perubahan pola produksi serta perkembangan kebiasaan masyarakat di kepulauan' },
+      { key: 'C', text: 'Sartono menyusun periodisasi dengan menekankan faktor ekonomi serta pengaruh budaya dari luar sehingga pembabakan waktu memperhitungkan kontak dengan bangsa asing dan perubahan kehidupan masyarakat' },
+      { key: 'D', text: 'Sartono menyusun periodisasi dengan menekankan kronologi pemerintahan kolonial sehingga pembabakan waktu ditentukan oleh pergantian penguasa dan kebijakan pemerintah penjajah di Nusantara' },
+      { key: 'E', text: 'Keduanya menjadikan aspek agama sebagai penentu utama sehingga pembabakan sejarah Indonesia mengikuti masuk dan berkembangnya agama-agama besar di kepulauan secara bergantian' },
+    ],
+    maxScore: 3,
+  },
+  {
+    id: 'x-pgk-4',
+    number: 31,
+    sectionLabel: 'B. Pilihan Ganda Kompleks',
+    sectionNumber: 4,
+    type: 'PGK',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Seorang peneliti menemukan sepucuk surat berangka tahun 1948 yang diduga berasal dari seorang pejuang. Ia memeriksa jenis kertas, tinta, dan gaya tulisan surat itu, lalu menimbang apakah penulisnya menyaksikan sendiri peristiwa yang diceritakan dan apakah arti kalimat-kalimatnya sesuai dengan maksud sebenarnya. Kegiatan ini disebut kritik sumber, yang terbagi menjadi kritik eksternal dan kritik internal.',
+    prompt:
+      'Dengan mengevaluasi kegiatan peneliti tersebut, pilihlah semua pernyataan yang tepat mengenai tujuan dilakukannya kritik eksternal dan kritik internal dalam penelitian sejarah!',
+    options: [
+      { key: 'A', text: 'memastikan bahwa sumber sejarah yang digunakan benar-benar asli, utuh, dan dapat dipercaya sebelum dipakai sebagai dasar rekonstruksi peristiwa masa lampau oleh peneliti' },
+      { key: 'B', text: 'mengurangi jumlah sumber yang digunakan secara drastis agar peneliti hanya bekerja dengan sedikit bahan sehingga proses penelitian menjadi lebih singkat dan ringkas' },
+      { key: 'C', text: 'menilai kredibilitas kesaksian serta arti sebenarnya dari isi sumber sehingga keterangan yang dipakai peneliti dapat dipertanggungjawabkan dan tidak menyesatkan hasil rekonstruksi peristiwa' },
+      { key: 'D', text: 'mengubah fakta agar sesuai dengan interpretasi peneliti sehingga kesimpulan yang diharapkan tercapai tanpa terhambat oleh keterangan sumber yang bertentangan dengan dugaan awalnya' },
+      { key: 'E', text: 'mengabaikan perbedaan antara satu sumber dengan sumber lainnya sehingga seluruh keterangan diperlakukan sama tanpa perlu dibandingkan atau diuji lebih lanjut kebenarannya' },
+    ],
+    maxScore: 3,
+  },
+  {
+    id: 'x-pgk-5',
+    number: 32,
+    sectionLabel: 'B. Pilihan Ganda Kompleks',
+    sectionNumber: 5,
+    type: 'PGK',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi)',
+    stimulusText:
+      'Karya Sartono Kartodirdjo, Pemberontakan Petani Banten 1888, dikenal sebagai contoh historiografi modern atau Indonesiasentris. Karya ini menjelaskan pemberontakan dengan memadukan beberapa ilmu sosial, memakai arsip kolonial sekaligus sumber lokal, dan menyoroti kepentingan bangsa serta peran masyarakat kecil seperti petani dan pemuka agama pedesaan, bukan hanya pejabat atau bangsawan.',
+    prompt:
+      'Berdasarkan uraian tersebut, pilihlah semua pernyataan yang tepat tentang ciri historiografi modern (Indonesiasentris) sebagaimana tampak pada karya Sartono Kartodirdjo dan sesuai dengan konsepnya!',
+    options: [
+      { key: 'A', text: 'menggunakan pendekatan multidimensional yang memadukan berbagai ilmu sosial sehingga peristiwa dijelaskan dari segi ekonomi, sosial, politik, dan budaya, tidak hanya dari sisi politik semata' },
+      { key: 'B', text: 'berfokus hanya pada sejarah raja dan bangsawan sehingga seluruh uraian berputar pada kehidupan istana, silsilah penguasa, serta peristiwa penting di lingkungan keluarga kerajaan semata' },
+      { key: 'C', text: 'menggunakan sumber kolonial maupun sumber lokal secara berimbang dan kritis sehingga peristiwa dapat dilihat dari berbagai sudut pandang, bukan hanya dari catatan pihak penguasa' },
+      { key: 'D', text: 'tidak mengkaji peran masyarakat kecil seperti petani dan rakyat jelata sehingga mereka dianggap tidak berperan dalam jalannya peristiwa sejarah yang diceritakan oleh penulisnya' },
+      { key: 'E', text: 'mengutamakan sejarah religio magis yang menjelaskan peristiwa berdasarkan kekuatan gaib dan kepercayaan supranatural sehingga penalaran ilmiah tidak menjadi landasan utama dalam penyusunan kisahnya' },
+    ],
+    maxScore: 3,
+  },
+
+  // C. Benar atau Salah (33 - 37)
+  {
+    id: 'x-bs-1',
+    number: 33,
+    sectionLabel: 'C. Benar atau Salah',
+    sectionNumber: 1,
+    type: 'BS',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Sejarah membantu individu dan bangsa memahami siapa diri mereka, nilai-nilai yang dianut, serta bagaimana budaya dan tradisi terbentuk, sehingga sangat penting bagi pembentukan identitas nasional. Dalam sebuah seminar sekolah, pembicara mengutip pendapat C.P. Hill tentang kegunaan mempelajari sejarah, lalu peserta diminta menilai tiga catatan yang disusun panitia.',
+    prompt:
+      'Dengan mempertimbangkan uraian pada stimulus, evaluasilah setiap pernyataan berikut mengenai kegunaan mempelajari sejarah menurut C.P. Hill, kemudian tentukan apakah pernyataan tersebut Benar atau Salah!',
+    statements: [
+      { no: 1, text: 'Melalui pengajaran sejarah, peserta didik dapat membandingkan kondisi kehidupan pada zaman sekarang dengan keadaan masa lampau sehingga mampu menilai kemajuan maupun kemunduran yang pernah terjadi.' },
+      { no: 2, text: 'Secara khas, sejarah dapat memuaskan rasa ingin tahu tentang orang lain, perbuatan dan cita-cita para tokoh, serta membangkitkan kekaguman terhadap kehidupan manusia pada masa lampau.' },
+      { no: 3, text: 'Menurut C.P. Hill, kegunaan belajar sejarah terletak pada tahapan kerja yang selalu dimulai dari pencarian jejak, pengujian dengan metode sejarah, penafsiran fakta, dan penulisan kisah.' },
+    ],
+    maxScore: 4,
+  },
+  {
+    id: 'x-bs-2',
+    number: 34,
+    sectionLabel: 'C. Benar atau Salah',
+    sectionNumber: 2,
+    type: 'BS',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (narasi)',
+    stimulusText:
+      'Revolusi Prancis tahun 1789 merupakan momen penting lahirnya Republik Prancis yang menjunjung kebebasan, persamaan, dan persaudaraan. Meskipun mungkin ada peristiwa serupa di masa depan, konteks ruang dan waktunya tetap berbeda. Karena itu, sejarah sebagai peristiwa adalah rekaman nyata masa lalu yang berdampak dan bermakna bagi perjalanan suatu bangsa.',
+    prompt:
+      'Berdasarkan contoh Revolusi Prancis pada stimulus, nilailah setiap pernyataan berikut mengenai syarat sejarah dapat disebut sebagai peristiwa, kemudian tentukan apakah pernyataan tersebut Benar atau Salah!',
+    statements: [
+      { no: 1, text: 'Setiap peristiwa sejarah terjadi lebih dari satu kali sehingga suatu ketika akan muncul peristiwa sejarah yang berulang sama dalam ruang dan waktu yang sama.' },
+      { no: 2, text: 'Peristiwa sejarah dapat dikaitkan dengan peristiwa lainnya, misalnya peristiwa ekonomi yang terjadi dapat dilatarbelakangi oleh aspek politik, sosial, dan budaya yang berlangsung pada saat itu.' },
+      { no: 3, text: 'Terdapat hubungan sebab akibat pada peristiwa sejarah karena adanya faktor yang berasal dari dalam maupun dari luar peristiwa tersebut yang saling memengaruhi satu sama lain.' },
+    ],
+    maxScore: 4,
+  },
+  {
+    id: 'x-bs-3',
+    number: 35,
+    sectionLabel: 'C. Benar atau Salah',
+    sectionNumber: 3,
+    type: 'BS',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel ilustrasi)',
+    stimulusText: 'Dua penulis menulis kisah tentang peristiwa yang sama dengan sumber yang sama, tetapi hasilnya berbeda.',
+    stimulusTable: {
+      headers: ['Aspek', 'Penulis A', 'Penulis B'],
+      rows: [
+        ['Latar belakang', 'Anggota kelompok sosial penguasa', 'Anggota kelompok sosial rakyat biasa'],
+        ['Gaya bahasa', 'Bahasa resmi, kaku, dan penuh istilah birokrasi', 'Bahasa lugas, emosional, dan penuh perumpamaan'],
+        ['Kepentingan', 'Ingin menjaga nama baik lembaga asalnya', 'Ingin menuntut pengakuan bagi kelompoknya'],
+      ],
+    },
+    prompt:
+      'Dengan menelaah kedua penulis pada tabel, nilailah pernyataan berikut mengenai faktor yang memengaruhi subjektivitas dalam penulisan kisah sejarah, kemudian tentukan Benar atau Salah!',
+    statements: [
+      { no: 1, text: 'Latar belakang kelompok sosial penulis, seperti kelas, golongan, dan lingkungan tempat ia dibesarkan, memengaruhi cara pandangnya sehingga kisah yang ditulis cenderung bersifat subjektif.' },
+      { no: 2, text: 'Kemampuan bahasa penulis sejarah, termasuk pilihan kata dan gaya penuturannya, memengaruhi cara sebuah peristiwa digambarkan sehingga turut menghadirkan unsur subjektivitas dalam hasil penulisannya.' },
+      { no: 3, text: 'Kepentingan pribadi maupun kepentingan kelompok yang melatarbelakangi penulisan dapat mendorong penulis memilih, menonjolkan, atau menyembunyikan fakta tertentu sehingga kisah menjadi tidak sepenuhnya netral.' },
+    ],
+    maxScore: 4,
+  },
+  {
+    id: 'x-bs-4',
+    number: 36,
+    sectionLabel: 'C. Benar atau Salah',
+    sectionNumber: 4,
+    type: 'BS',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Kutipan ilustrasi)',
+    stimulusText:
+      'Perhatikan dua cuplikan tentang tokoh yang sama.\nCuplikan 1 (laporan pejabat kolonial): “Pangeran itu memimpin gerombolan pengacau yang mengganggu ketertiban dan merugikan kepentingan Tuan-tuan Belanda di tanah jajahan.”\nCuplikan 2 (buku sejarah nasional): “Pangeran itu memimpin perlawanan rakyat untuk mempertahankan tanah leluhur dan martabat bangsanya dari tekanan penjajah.”',
+    prompt:
+      'Dengan membandingkan kedua cuplikan, nilailah setiap pernyataan berikut mengenai ciri historiografi kolonial, kemudian tentukan apakah pernyataan tersebut Benar atau Salah!',
+    statements: [
+      { no: 1, text: 'Penulisan historiografi kolonial berfokus pada sejarah orang Eropa, khususnya Belanda, di wilayah Hindia Timur sehingga kehidupan bangsa pribumi hanya hadir sebagai latar belakang uraiannya.' },
+      { no: 2, text: 'Historiografi kolonial bersifat diskriminatif terhadap tokoh lokal karena pejuang yang menentang pemerintah kolonial sering digambarkan sebagai pengacau atau pengkhianat dalam tulisan para penulisnya.' },
+      { no: 3, text: 'Historiografi kolonial mengutamakan sudut pandang rakyat kecil sehingga penderitaan, perlawanan, dan kehidupan sehari-hari masyarakat pribumi menjadi pusat pembahasan dalam hampir seluruh karya yang dihasilkannya.' },
+    ],
+    maxScore: 4,
+  },
+  {
+    id: 'x-bs-5',
+    number: 37,
+    sectionLabel: 'C. Benar atau Salah',
+    sectionNumber: 5,
+    type: 'BS',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel)',
+    stimulusText:
+      'Historiografi mempelajari perkembangan penulisan sejarah beserta pendekatan, metodologi, dan perspektif yang digunakan, seperti historiografi tradisional, kolonial, nasional, dan modern. Tabel berikut membandingkan dua karya.',
+    stimulusTable: {
+      headers: ['Aspek', 'Babad (contoh tradisional)', 'Pemberontakan Petani Banten 1888 (contoh modern)'],
+      rows: [
+        ['Pusat kisah', 'Raja dan keluarganya', 'Petani, pemuka agama, dan masyarakat pedesaan'],
+        ['Penjelasan', 'Kesaktian dan kekuatan gaib', 'Sosiologi, antropologi, dan ekonomi'],
+        ['Sumber', 'Naskah istana', 'Arsip kolonial dan sumber lokal'],
+      ],
+    },
+    prompt:
+      'Dengan membandingkan kedua karya pada tabel, nilailah setiap pernyataan berikut mengenai ciri khas historiografi modern (Indonesiasentris), kemudian tentukan apakah pernyataan tersebut Benar atau Salah!',
+    statements: [
+      { no: 1, text: 'Historiografi modern menggunakan pendekatan multidimensional dan teknik ilmiah sehingga peristiwa dijelaskan melalui berbagai ilmu bantu serta pengujian sumber yang cermat dan sistematis.' },
+      { no: 2, text: 'Historiografi modern mengutamakan sudut pandang rajasentris dan religio magis sehingga kisah berpusat pada penguasa kerajaan serta dijelaskan melalui kekuatan gaib dan kesaktian tokohnya.' },
+      { no: 3, text: 'Historiografi modern mengkaji peran masyarakat kecil dengan memanfaatkan sumber lokal maupun kolonial sehingga peristiwa dapat dilihat lebih seimbang dari sisi rakyat maupun penguasa.' },
+    ],
+    maxScore: 4,
+  },
+
+  // D. Uraian (38 - 40)
+  {
+    id: 'x-uraian-1',
+    number: 38,
+    sectionLabel: 'D. Uraian',
+    sectionNumber: 1,
+    type: 'URAIAN',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (narasi)',
+    stimulusText:
+      'Pada dasarnya, sejarah adalah ilmu yang mempelajari masa lalu. Pengertian sederhana ini belum memuaskan para ahli, sehingga mereka berlomba menyusun definisi yang lebih kompleks dan luas. Roeslan Abdulgani menilai bahwa sejarah tidak sekadar mengumpulkan kisah lampau, tetapi juga harus dikaji dan dipakai untuk menentukan sikap manusia pada masa kini.',
+    prompt:
+      'Berdasarkan stimulus, rumuskan pengertian sejarah menurut Roeslan Abdulgani, lalu simpulkan tujuan penilaian kritisnya serta manfaatnya bagi keputusan masa kini dan arah masa depan!',
+    options: [
+      { key: 'A', text: 'Roeslan Abdulgani mendefinisikan sejarah sebagai cabang ilmu sistematis yang mengkaji perkembangan masyarakat beserta peristiwa manusia pada masa lampau secara menyeluruh. Kajian ilmiah tersebut bertujuan menilai secara kritis seluruh hasil penelitian tentang dinamika perkembangan masyarakat dan kemanusiaan dari berbagai zaman. Hasil penilaian kritis itu kemudian menjadi perbendaharaan pedoman utama dalam menentukan keputusan praktis manusia pada masa kini. Selain itu, pedoman historis tersebut juga berfungsi menentukan arah proses perkembangan peradaban manusia menuju masa depan.' },
+      { key: 'B', text: 'Roeslan Abdulgani mendefinisikan sejarah sebagai kumpulan cerita fiktif yang mencatat legenda penguasa beserta mitos masyarakat pada masa lampau secara terpisah. Kajian ilmiah tersebut bertujuan menerima tanpa kritik seluruh hasil penelitian tentang dinamika perkembangan masyarakat dan kemanusiaan dari berbagai zaman. Hasil penilaian kritis itu kemudian menjadi perbendaharaan pedoman utama dalam menentukan keputusan praktis manusia pada masa kini. Selain itu, pedoman historis tersebut juga berfungsi menghentikan arah proses perkembangan peradaban manusia menuju masa depan.' },
+      { key: 'C', text: 'Roeslan Abdulgani mendefinisikan sejarah sebagai cabang ilmu sistematis yang mengkaji perkembangan masyarakat beserta peristiwa manusia pada masa lampau secara menyeluruh. Kajian ilmiah tersebut bertujuan mengabaikan secara sengaja seluruh hasil penelitian tentang dinamika perkembangan masyarakat dan kemanusiaan dari berbagai zaman. Hasil penilaian kritis itu kemudian menjadi penghambat utama dalam menentukan keputusan praktis manusia pada masa kini. Selain itu, pedoman historis tersebut juga berfungsi menentukan arah proses perkembangan peradaban manusia menuju masa depan.' },
+      { key: 'D', text: 'Roeslan Abdulgani mendefinisikan sejarah sebagai cabang ilmu sistematis yang mengkaji perkembangan masyarakat beserta peristiwa manusia pada masa lampau secara menyeluruh. Kajian ilmiah tersebut bertujuan menilai secara kritis seluruh hasil penelitian tentang dinamika perkembangan masyarakat dan kemanusiaan dari berbagai zaman. Hasil penilaian kritis itu kemudian menjadi penghambat utama dalam menentukan keputusan praktis manusia pada masa kini. Selain itu, pedoman historis tersebut juga berfungsi menghapus arah proses perkembangan peradaban manusia menuju masa depan.' },
+      { key: 'E', text: 'Roeslan Abdulgani mendefinisikan sejarah sebagai kumpulan cerita fiktif yang mencatat legenda penguasa beserta mitos masyarakat pada masa lampau secara terpisah. Kajian ilmiah tersebut bertujuan menilai secara kritis seluruh hasil penelitian tentang dinamika perkembangan masyarakat dan kemanusiaan dari berbagai zaman. Hasil penilaian kritis itu kemudian menjadi perbendaharaan pedoman utama dalam menentukan keputusan praktis manusia pada masa kini. Selain itu, pedoman historis tersebut juga berfungsi menghentikan arah proses perkembangan peradaban manusia menuju masa depan.' },
+    ],
+    rubric: [
+      { aspect: 'Pengertian sejarah menurut Roeslan Abdulgani', criteria: 'Ilmu yang meneliti dan mengkaji secara sistematis keseluruhan perkembangan masyarakat serta kemanusiaan di masa lampau beserta kejadian-kejadiannya.', maxScore: 4 },
+      { aspect: 'Tujuan penilaian kritis', criteria: 'Menilai secara kritis seluruh hasil penelitian mengenai perkembangan masyarakat tersebut agar diperoleh pemahaman yang objektif dan valid.', maxScore: 3 },
+      { aspect: 'Manfaat bagi masa kini dan masa depan', criteria: 'Hasil kajian kritis menjadi perbendaharaan pedoman bagi manusia dalam mengambil keputusan pada masa kini sekaligus menentukan arah perkembangan di masa depan.', maxScore: 3 },
+    ],
+    maxScore: 10,
+  },
+  {
+    id: 'x-uraian-2',
+    number: 39,
+    sectionLabel: 'D. Uraian',
+    sectionNumber: 2,
+    type: 'URAIAN',
+    cognitiveLevel: 'C6',
+    stimulusLabel: 'Stimulus (narasi ilustrasi)',
+    stimulusText:
+      'Seorang peneliti menerima salinan surat yang mengaku ditulis tahun 1946 oleh seorang tokoh pejuang. Surat itu memakai ejaan yang baru berlaku puluhan tahun kemudian, menyebut nama jalan yang belum ada pada 1946, dan tidak memuat keterangan tentang siapa pembawanya. Peneliti ragu bahwa dokumen tersebut sungguh berasal dari tahun yang tertera.',
+    prompt:
+      'Rancanglah langkah-langkah yang sebaiknya ditempuh sejarawan untuk membuktikan keaslian dokumen tersebut, kemudian simpulkan alasan pentingnya langkah itu bagi kualitas rekonstruksi sejarah yang dihasilkan!',
+    options: [
+      { key: 'A', text: 'Sejarawan perlu melakukan kritik eksternal guna menguji keaslian fisik dokumen melalui pemeriksaan jenis kertas, tinta, stempel, serta kesesuaian ejaan zaman. Langkah berikutnya adalah menelusuri asal-usul penulis, waktu pembuatan, tujuan dokumen, serta membandingkan isinya dengan sumber sejarah sezaman lainnya. Proses verifikasi menyeluruh ini sangat krusial untuk mencegah penelitian sejarah bertumpu pada arsip palsu yang menyesatkan fakta peristiwa. Dengan demikian, hasil rekonstruksi sejarah yang disusun sejarawan memiliki tingkat validitas tinggi serta dapat dipertanggungjawabkan secara ilmiah.' },
+      { key: 'B', text: 'Sejarawan perlu menghindari kritik eksternal guna menerima keaslian fisik dokumen tanpa pemeriksaan jenis kertas, tinta, stempel, serta kesesuaian ejaan zaman. Langkah berikutnya adalah menelusuri asal-usul penulis, waktu pembuatan, tujuan dokumen, serta membandingkan isinya dengan sumber sejarah sezaman lainnya. Proses verifikasi menyeluruh ini sangat krusial untuk mendorong penelitian sejarah bertumpu pada arsip palsu yang menyesatkan fakta peristiwa. Dengan demikian, hasil rekonstruksi sejarah yang disusun sejarawan memiliki tingkat validitas tinggi serta dapat dipertanggungjawabkan secara ilmiah.' },
+      { key: 'C', text: 'Sejarawan perlu melakukan kritik eksternal guna menguji keaslian fisik dokumen melalui pemeriksaan jenis kertas, tinta, stempel, serta kesesuaian ejaan zaman. Langkah berikutnya adalah mengabaikan asal-usul penulis, waktu pembuatan, tujuan dokumen, serta memisahkan isinya dari sumber sejarah sezaman lainnya. Proses verifikasi menyeluruh ini sangat krusial untuk mencegah penelitian sejarah bertumpu pada arsip palsu yang menyesatkan fakta peristiwa. Dengan demikian, hasil rekonstruksi sejarah yang disusun sejarawan memiliki tingkat subjektivitas tinggi serta tidak dapat dipertanggungjawabkan secara ilmiah.' },
+      { key: 'D', text: 'Sejarawan perlu melakukan kritik eksternal guna menguji keaslian fisik dokumen melalui pemeriksaan jenis kertas, tinta, stempel, serta kesesuaian ejaan zaman. Langkah berikutnya adalah menelusuri asal-usul penulis, waktu pembuatan, tujuan dokumen, serta membandingkan isinya dengan sumber sejarah sezaman lainnya. Proses verifikasi menyeluruh ini sangat krusial untuk mendorong penelitian sejarah bertumpu pada arsip palsu yang menyesatkan fakta peristiwa. Dengan demikian, hasil rekonstruksi sejarah yang disusun sejarawan memiliki tingkat subjektivitas tinggi serta tidak dapat dipertanggungjawabkan secara ilmiah.' },
+      { key: 'E', text: 'Sejarawan perlu menghindari kritik eksternal guna menerima keaslian fisik dokumen tanpa pemeriksaan jenis kertas, tinta, stempel, serta kesesuaian ejaan zaman. Langkah berikutnya adalah mengabaikan asal-usul penulis, waktu pembuatan, tujuan dokumen, serta memisahkan isinya dari sumber sejarah sezaman lainnya. Proses verifikasi menyeluruh ini sangat krusial untuk mencegah penelitian sejarah bertumpu pada arsip palsu yang menyesatkan fakta peristiwa. Dengan demikian, hasil rekonstruksi sejarah yang disusun sejarawan memiliki tingkat validitas tinggi serta dapat dipertanggungjawabkan secara ilmiah.' },
+    ],
+    rubric: [
+      { aspect: 'Langkah pengujian keaslian (kritik eksternal)', criteria: 'Menguji autentisitas dokumen melalui pemeriksaan aspek fisik (kertas, tinta, stempel, ejaan tahun 1946), menelusuri asal-usul (penulis, waktu, tempat, tujuan), dan membandingkannya dengan sumber sezaman.', maxScore: 5 },
+      { aspect: 'Simpulan pentingnya pengujian', criteria: 'Verifikasi memastikan rekonstruksi sejarah tidak didasarkan pada sumber palsu atau anakronistis, sehingga kisah sejarah akurat dan dapat dipertanggungjawabkan secara akademis.', maxScore: 5 },
+    ],
+    maxScore: 10,
+  },
+  {
+    id: 'x-uraian-3',
+    number: 40,
+    sectionLabel: 'D. Uraian',
+    sectionNumber: 3,
+    type: 'URAIAN',
+    cognitiveLevel: 'C5',
+    stimulusLabel: 'Stimulus (Data tabel ilustrasi)',
+    stimulusText: 'Dua kejadian dicatat oleh sebuah kelompok studi sejarah.',
+    stimulusTable: {
+      headers: ['Aspek', 'Lomba panjat pinang di sebuah desa, Agustus 2019', 'Pembacaan teks Proklamasi, 17 Agustus 1945'],
+      rows: [
+        ['Jangkauan dampak', 'Dinikmati warga desa dan berakhir pada hari itu juga', 'Mengubah status bangsa dari terjajah menjadi merdeka'],
+        ['Pengaruh bagi bangsa', 'Tidak mengubah arah kehidupan masyarakat', 'Menentukan arah perjalanan kehidupan bangsa selanjutnya'],
+        ['Penghargaan generasi berikut', 'Dikenang sebagai hiburan tahunan', 'Dipelajari dan diperingati oleh generasi berikutnya'],
+      ],
+    },
+    prompt:
+      'Nilailah kedua kejadian pada tabel berdasarkan syarat peristiwa penting, kemudian jelaskan alasan suatu peristiwa dikatakan penting sehingga layak disebut peristiwa sejarah bagi bangsa!',
+    options: [
+      { key: 'A', text: 'Pembacaan teks Proklamasi memenuhi syarat peristiwa sejarah karena berdampak luas mengubah status bangsa terjajah menjadi negara berdaulat merdeka. Sebaliknya, lomba panjat pinang desa tidak tergolong peristiwa sejarah karena dampaknya terbatas hanya sebagai hiburan warga sesaat. Suatu peristiwa layak disebut peristiwa sejarah apabila mampu menentukan arah perjalanan kehidupan masyarakat sekaligus bermakna bagi generasi penerus. Nilai penting tersebut membuat peristiwa bersejarah selalu dikenang, dipelajari, serta diperingati sebagai bagian identitas kolektif sebuah bangsa.' },
+      { key: 'B', text: 'Pembacaan teks Proklamasi tidak memenuhi syarat peristiwa sejarah karena dampaknya sempit mengubah status bangsa terjajah menjadi negara berdaulat merdeka. Sebaliknya, lomba panjat pinang desa tergolong peristiwa sejarah karena dampaknya meluas mengubah arah perjalanan hidup seluruh masyarakat Indonesia. Suatu peristiwa layak disebut peristiwa sejarah apabila mampu menentukan arah perjalanan kehidupan masyarakat sekaligus bermakna bagi generasi penerus. Nilai penting tersebut membuat peristiwa bersejarah selalu dikenang, dipelajari, serta diperingati sebagai bagian identitas kolektif sebuah bangsa.' },
+      { key: 'C', text: 'Pembacaan teks Proklamasi memenuhi syarat peristiwa sejarah karena berdampak luas mengubah status bangsa terjajah menjadi negara berdaulat merdeka. Sebaliknya, lomba panjat pinang desa tidak tergolong peristiwa sejarah karena dampaknya terbatas hanya sebagai hiburan warga sesaat. Suatu peristiwa layak disebut peristiwa sejarah apabila gagal mengubah arah perjalanan kehidupan masyarakat maupun bermakna bagi generasi penerus. Nilai penting tersebut membuat peristiwa bersejarah mudah dilupakan, diabaikan, serta dihapuskan dari ingatan identitas kolektif sebuah bangsa.' },
+      { key: 'D', text: 'Pembacaan teks Proklamasi memenuhi syarat peristiwa sejarah karena berdampak luas mengubah status bangsa terjajah menjadi negara berdaulat merdeka. Sebaliknya, lomba panjat pinang desa tergolong peristiwa sejarah karena dampaknya meluas mengubah arah perjalanan hidup seluruh masyarakat Indonesia. Suatu peristiwa layak disebut peristiwa sejarah apabila mampu menentukan arah perjalanan kehidupan masyarakat sekaligus bermakna bagi generasi penerus. Nilai penting tersebut membuat peristiwa bersejarah mudah dilupakan, diabaikan, serta dihapuskan dari ingatan identitas kolektif sebuah bangsa.' },
+      { key: 'E', text: 'Pembacaan teks Proklamasi tidak memenuhi syarat peristiwa sejarah karena dampaknya sempit mengubah status bangsa terjajah menjadi negara berdaulat merdeka. Sebaliknya, lomba panjat pinang desa tidak tergolong peristiwa sejarah karena dampaknya terbatas hanya sebagai hiburan warga sesaat. Suatu peristiwa layak disebut peristiwa sejarah apabila gagal mengubah arah perjalanan kehidupan masyarakat maupun bermakna bagi generasi penerus. Nilai penting tersebut membuat peristiwa bersejarah selalu dikenang, dipelajari, serta diperingati sebagai bagian identitas kolektif sebuah bangsa.' },
+    ],
+    rubric: [
+      { aspect: 'Penilaian kedua kejadian', criteria: 'Pembacaan teks Proklamasi 17 Agustus 1945 memenuhi syarat peristiwa sejarah karena berdampak nasional dan mengubah nasib bangsa, sedangkan lomba panjat pinang Agustus 2019 tidak memenuhi syarat karena lokal dan sesaat.', maxScore: 5 },
+      { aspect: 'Alasan suatu peristiwa dikatakan penting', criteria: 'Peristiwa sejarah harus memiliki jangkauan dampak yang luas bagi orang banyak, menentukan atau mengubah arah perjalanan bangsa, serta bermakna untuk dikenang dan dipelajari generasi berikutnya.', maxScore: 5 },
+    ],
+    maxScore: 10,
+  },
+];
+
+export const SEJARAH_X_KEYS: Record<string, AnswerKeyEntry> = {
+  'x-pg-1': { questionId: 'x-pg-1', type: 'PG', correctOption: 'B', explanation: 'Pengertian sejarah secara istilah wajib memuat dimensi masa lampau dan keterkaitannya dengan manusia. Opsi B hanya membahas kejadian yang tengah berlangsung tanpa kaitan masa lampau.', maxScore: 2 },
+  'x-pg-2': { questionId: 'x-pg-2', type: 'PG', correctOption: 'C', explanation: 'Sifat unik (einmalig) berarti peristiwa sejarah hanya terjadi sekali dalam rangkaian keadaan, waktu, tokoh, dan suasana yang tidak dapat terulang sama persis.', maxScore: 2 },
+  'x-pg-3': { questionId: 'x-pg-3', type: 'PG', correctOption: 'C', explanation: 'Penuturan kembali runtutan kejadian oleh pemandu merupakan kedudukan sejarah sebagai kisah (history as narrative).', maxScore: 2 },
+  'x-pg-4': { questionId: 'x-pg-4', type: 'PG', correctOption: 'B', explanation: 'Untuk menghidupkan kembali peristiwa sejarah agar pembaca merasakan suasana zaman, sejarawan memerlukan kedekatan intelektual dan emosional dengan objek kajiannya.', maxScore: 2 },
+  'x-pg-5': { questionId: 'x-pg-5', type: 'PG', correctOption: 'A', explanation: 'Sejarah sebagai kisah bersifat subjektif karena disusun melalui penafsiran penulis yang dipengaruhi sudut pandang, latar belakang, dan kepentingannya.', maxScore: 2 },
+  'x-pg-6': { questionId: 'x-pg-6', type: 'PG', correctOption: 'A', explanation: 'Kehidupan manusia dinamis mengikuti perkembangan zaman (perubahan teknik melaut), namun tetap menjaga tradisi yang dianggap bermakna (sedekah laut dan kerja bakti).', maxScore: 2 },
+  'x-pg-7': { questionId: 'x-pg-7', type: 'PG', correctOption: 'B', explanation: 'Sesuai naskah asli, keterangan 1, 3, dan 4 menekankan dinamika dan rangkaian sebab-akibat yang menyambungkan keadaan sebelumnya secara berkesinambungan.', maxScore: 2 },
+  'x-pg-8': { questionId: 'x-pg-8', type: 'PG', correctOption: 'C', explanation: 'Draf 3 membedah satu kurun waktu terbatas (1998) melalui berbagai aspek kehidupan secara bersamaan, yang merupakan ciri cara berpikir sinkronis.', maxScore: 2 },
+  'x-pg-9': { questionId: 'x-pg-9', type: 'PG', correctOption: 'B', explanation: 'Bersifat kaku/statis sebagai potret satu titik waktu adalah ciri sinkronis, bukan ciri konsep berpikir diakronik.', maxScore: 2 },
+  'x-pg-10': { questionId: 'x-pg-10', type: 'PG', correctOption: 'B', explanation: 'Lini masa memaparkan perubahan dasar negara secara berurutan dari 1949 hingga 1959 dengan fokus ruang terbatas, yang mencerminkan pola diakronis.', maxScore: 2 },
+  'x-pg-11': { questionId: 'x-pg-11', type: 'PG', correctOption: 'A', explanation: 'Menelusuri perubahan teknik budi daya pada satu desa dari tahun 1990 ke 2020 memanjang dalam waktu adalah pendekatan diakronis.', maxScore: 2 },
+  'x-pg-12': { questionId: 'x-pg-12', type: 'PG', correctOption: 'A', explanation: 'Uraian disusun mengikuti urutan waktu dan perkembangan dari satu fase ke fase berikutnya secara berkesinambungan, menunjukkan sifat diakronis.', maxScore: 2 },
+  'x-pg-13': { questionId: 'x-pg-13', type: 'PG', correctOption: 'D', explanation: 'Murid memaparkan struktur masyarakat dan perilaku massa tanpa kronologi waktu, sehingga lebih dekat ke pendekatan sosiologi di luar cara berpikir sejarah.', maxScore: 2 },
+  'x-pg-14': { questionId: 'x-pg-14', type: 'PG', correctOption: 'D', explanation: 'Penyusunan peristiwa secara berurutan menurut tanggal terjadinya (6–17 Agustus 1945) disebut kronologi.', maxScore: 2 },
+  'x-pg-15': { questionId: 'x-pg-15', type: 'PG', correctOption: 'D', explanation: 'Kesenangan dan kepuasan batin menjelajahi ruang dan waktu lewat bacaan sejarah merupakan kegunaan rekreatif.', maxScore: 2 },
+  'x-pg-16': { questionId: 'x-pg-16', type: 'PG', correctOption: 'E', explanation: 'Pembaca larut dalam kisah dan merasakan kesenangan serta kepuasan batin (E) merupakan contoh tepat fungsi rekreatif sejarah.', maxScore: 2 },
+  'x-pg-17': { questionId: 'x-pg-17', type: 'PG', correctOption: 'A', explanation: 'Mencari dan mengumpulkan buku, surat kabar, serta arsip sebelum diuji adalah tahap heuristik.', maxScore: 2 },
+  'x-pg-18': { questionId: 'x-pg-18', type: 'PG', correctOption: 'B', explanation: 'Kesaksian pelaku yang mengalami dan menyaksikan langsung peristiwa gerilya termasuk sumber primer.', maxScore: 2 },
+  'x-pg-19': { questionId: 'x-pg-19', type: 'PG', correctOption: 'D', explanation: 'Laporan penelitian mahasiswa yang disusun dari berbagai kesaksian dan dokumen tanpa hadir saat kejadian adalah sumber sekunder.', maxScore: 2 },
+  'x-pg-20': { questionId: 'x-pg-20', type: 'PG', correctOption: 'C', explanation: 'Tujuan penulisan sumber sejarah adalah meningkatkan kredibilitas penelitian (2) dan menjadi bukti nyata peristiwa pernah terjadi (4).', maxScore: 2 },
+  'x-pg-21': { questionId: 'x-pg-21', type: 'PG', correctOption: 'C', explanation: 'Menafsirkan makna tulisan dokumen dan membandingkannya dengan catatan lain adalah tahap interpretasi.', maxScore: 2 },
+  'x-pg-22': { questionId: 'x-pg-22', type: 'PG', correctOption: 'D', explanation: 'Keberhasilan historiografi (seperti Naskah 2) tercapai ketika pembaca dapat menghayati suasana zaman seolah-olah hidup pada peristiwa itu.', maxScore: 2 },
+  'x-pg-23': { questionId: 'x-pg-23', type: 'PG', correctOption: 'A', explanation: 'Sifat multidimensional berarti sejarah meminjam konsep ilmu-ilmu sosial lain (sosiologi, antropologi, ekonomi) agar penjelasan lebih utuh.', maxScore: 2 },
+  'x-pg-24': { questionId: 'x-pg-24', type: 'PG', correctOption: 'C', explanation: 'Historiografi tradisional menekankan unsur supranatural dan kesaktian raja untuk melegitimasi kekuasaan serta kewibawaan raja di mata rakyat.', maxScore: 2 },
+  'x-pg-25': { questionId: 'x-pg-25', type: 'PG', correctOption: 'C', explanation: 'Cuplikan tersebut menempatkan Sultan Hasanuddin sebagai pahlawan bangsa yang melawan Belanda, ciri khas historiografi nasional.', maxScore: 2 },
+  'x-pg-26': { questionId: 'x-pg-26', type: 'PG', correctOption: 'A', explanation: 'Laporan tersebut berfokus pada aktivitas dan kemajuan orang Belanda di tanah koloni, sedangkan pribumi hanya sebagai objek atau latar.', maxScore: 2 },
+  'x-pg-27': { questionId: 'x-pg-27', type: 'PG', correctOption: 'B', explanation: 'Karya X hanya berfokus pada tokoh besar dan politik elite, yang tidak sesuai dengan ciri historiografi Indonesia modern (seperti Karya Y).', maxScore: 2 },
+
+  // PGK
+  'x-pgk-1': { questionId: 'x-pgk-1', type: 'PGK', correctOptions: ['A', 'C', 'D'], explanation: 'Ibnu Khaldun (A), R.G. Collingwood (C), dan Kuntowijoyo (D) tepat sesuai pendapat masing-masing. Herodotus melihat sejarah sebagai gerak berputar/siklus atau kisah penyelidikan bukan teleologis lurus (B salah), dan Nugroho Notosusanto tidak membatasi sejarah hanya pada tokoh besar dunia (E salah).', maxScore: 3 },
+  'x-pgk-2': { questionId: 'x-pgk-2', type: 'PGK', correctOptions: ['A', 'B', 'D'], explanation: 'Diakronik menekankan urutan waktu memanjang (A), sinkronik meluas dalam ruang pada satu waktu (B) dan umum dipakai ilmu sosial (D). Pernyataan C dan E terbalik.', maxScore: 3 },
+  'x-pgk-3': { questionId: 'x-pgk-3', type: 'PGK', correctOptions: ['A', 'C'], explanation: 'Soekanto menekankan aspek politik/ketatanegaraan (A), sedangkan Sartono Kartodirdjo menekankan faktor ekonomi dan pengaruh luar (C).', maxScore: 3 },
+  'x-pgk-4': { questionId: 'x-pgk-4', type: 'PGK', correctOptions: ['A', 'C'], explanation: 'Kritik eksternal menguji keaslian fisik sumber (A) dan kritik internal menilai kredibilitas isi/kesaksian sumber (C).', maxScore: 3 },
+  'x-pgk-5': { questionId: 'x-pgk-5', type: 'PGK', correctOptions: ['A', 'C'], explanation: 'Historiografi modern menggunakan pendekatan multidimensional (A) dan memadukan sumber kolonial serta lokal secara kritis dan berimbang (C).', maxScore: 3 },
+
+  // BS
+  'x-bs-1': { questionId: 'x-bs-1', type: 'BS', correctStatements: ['Benar', 'Benar', 'Salah'], explanation: '1) Benar: sesuai kegunaan membandingkan masa kini dan lampau menurut C.P. Hill. 2) Benar: memuaskan rasa ingin tahu tentang tokoh masa lalu. 3) Salah: itu merupakan langkah metode penelitian sejarah, bukan rumusan kegunaan belajar sejarah C.P. Hill.', maxScore: 4 },
+  'x-bs-2': { questionId: 'x-bs-2', type: 'BS', correctStatements: ['Salah', 'Benar', 'Benar'], explanation: '1) Salah: peristiwa sejarah bersifat unik dan tidak berulang persis dalam ruang dan waktu yang sama. 2) Benar & 3) Benar: peristiwa saling berkaitan dan memiliki hubungan sebab akibat.', maxScore: 4 },
+  'x-bs-3': { questionId: 'x-bs-3', type: 'BS', correctStatements: ['Benar', 'Benar', 'Benar'], explanation: 'Ketiga faktor (latar belakang sosial penulis, kemampuan bahasa/gaya penuturan, dan kepentingan pribadi/kelompok) merupakan sumber subjektivitas dalam penulisan sejarah.', maxScore: 4 },
+  'x-bs-4': { questionId: 'x-bs-4', type: 'BS', correctStatements: ['Benar', 'Benar', 'Salah'], explanation: '1) Benar: berfokus pada bangsa Eropa/Belanda. 2) Benar: tokoh perlawanan lokal sering dicap pengacau. 3) Salah: historiografi kolonial justru mengabaikan sudut pandang rakyat kecil.', maxScore: 4 },
+  'x-bs-5': { questionId: 'x-bs-5', type: 'BS', correctStatements: ['Benar', 'Salah', 'Benar'], explanation: '1) Benar: multidimensional dan ilmiah. 2) Salah: rajasentris dan religio magis adalah ciri historiografi tradisional. 3) Benar: mengkaji peran rakyat kecil secara seimbang.', maxScore: 4 },
+
+  // Uraian
+  'x-uraian-1': {
+    questionId: 'x-uraian-1',
+    type: 'URAIAN',
+    correctOption: 'A',
+    sampleAnswer:
+      'Roeslan Abdulgani mendefinisikan sejarah sebagai cabang ilmu sistematis yang meneliti dan mengkaji keseluruhan perkembangan masyarakat serta kemanusiaan di masa lampau beserta kejadian-kejadiannya. Penilaian kritisnya bertujuan memperoleh pemahaman yang objektif dan valid mengenai dinamika perkembangan masyarakat. Hasil penilaian tersebut menjadi pedoman dalam menentukan keputusan praktis di masa kini sekaligus menentukan arah perkembangan peradaban manusia ke masa depan.',
+    explanation: 'Opsi A memuat definisi sistematis Roeslan Abdulgani, tujuan penilaian kritis yang objektif, serta manfaatnya sebagai pedoman keputusan masa kini dan penentu arah masa depan.',
+    maxScore: 10,
+  },
+  'x-uraian-2': {
+    questionId: 'x-uraian-2',
+    type: 'URAIAN',
+    correctOption: 'A',
+    sampleAnswer:
+      'Sejarawan harus melakukan kritik eksternal untuk menguji keaslian fisik dokumen (jenis kertas, tinta, stempel, dan kesesuaian ejaan tahun 1946), menelusuri asal-usul penulis, waktu, tempat, serta membandingkan isinya dengan sumber sezaman lainnya. Langkah verifikasi ini penting agar rekonstruksi sejarah tidak bertumpu pada sumber palsu atau anakronistis, sehingga hasil penelitian memiliki validitas tinggi dan dapat dipertanggungjawabkan secara ilmiah.',
+    explanation: 'Opsi A memaparkan langkah kritik eksternal secara sistematis dan menyimpulkan pentingnya validitas ilmiah untuk mencegah penggunaan arsip palsu.',
+    maxScore: 10,
+  },
+  'x-uraian-3': {
+    questionId: 'x-uraian-3',
+    type: 'URAIAN',
+    correctOption: 'A',
+    sampleAnswer:
+      'Pembacaan teks Proklamasi 17 Agustus 1945 memenuhi syarat peristiwa sejarah karena berdampak luas secara nasional, mengubah status bangsa terjajah menjadi negara merdeka, dan menentukan arah perjalanan bangsa selanjutnya. Sebaliknya, lomba panjat pinang Agustus 2019 bersifat lokal dan hanya hiburan sesaat. Suatu peristiwa layak disebut peristiwa sejarah apabila berdampak luas bagi orang banyak, mengubah atau menentukan arah kehidupan masyarakat, serta bermakna untuk dikenang dan dipelajari generasi berikutnya.',
+    explanation: 'Opsi A membandingkan kedua peristiwa secara tepat dan merumuskan syarat peristiwa penting dalam sejarah (dampak luas, menentukan arah kehidupan bangsa, dan bermakna bagi generasi penerus).',
+    maxScore: 10,
+  },
+};

@@ -1,0 +1,531 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  collection,
+  doc,
+  getDoc,
+  onSnapshot,
+  query,
+  serverTimestamp,
+  setDoc,
+  where,
+} from 'firebase/firestore';
+import { CBTRunner } from './components/CBTRunner';
+import { ErrorBoundary } from './components/ErrorBoundary';
+import { ExamListPortal } from './components/ExamListPortal';
+import { Navbar, type AppView } from './components/Navbar';
+import { ProfileModal } from './components/ProfileModal';
+import { ResultReviewView, type GuestResultBundle } from './components/ResultReviewView';
+import { StudentEntryPortal } from './components/StudentEntryPortal';
+import { TeacherDashboard } from './components/TeacherDashboard';
+import { seedBuiltInExamsToFirestore } from './data/seedExams';
+import { useAuthProfile } from './hooks/useAuthProfile';
+import { useServerTimeOffset } from './hooks/useServerTime';
+import { db, handleFirestoreError, OperationType } from './lib/firebase';
+import { hydrateQuestionsFromFirestore } from './lib/firestoreQuestions';
+import type {
+  CBTQuestion,
+  ExamMetadata,
+  ExamPaperDoc,
+  SubmissionDoc,
+} from './types/cbt';
+
+const GUEST_SUBMISSION_IDS_KEY = 'nusa_cbt_guest_submission_ids';
+
+function loadSavedGuestIds(): string[] {
+  try {
+    const raw = localStorage.getItem(GUEST_SUBMISSION_IDS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) return parsed.filter((x) => typeof x === 'string');
+    }
+  } catch {
+    // ignore
+  }
+  return [];
+}
+
+function AppContent() {
+  const {
+    user,
+    profile,
+    isAdmin,
+    isBootstrappedAdmin,
+    loading: authLoading,
+    needsProfileSetup,
+    authError,
+    loginWithGoogle,
+    logout,
+    saveProfile,
+  } = useAuthProfile();
+
+  const { getServerNowMs, syncTime } = useServerTimeOffset();
+
+  const [activeView, setActiveView] = useState<AppView>('exams');
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
+
+  const [exams, setExams] = useState<ExamMetadata[]>([]);
+  const [examsLoading, setExamsLoading] = useState(true);
+  const [publicExams, setPublicExams] = useState<ExamMetadata[]>([]);
+  const [publicExamsLoading, setPublicExamsLoading] = useState(true);
+
+  const [mySubmissions, setMySubmissions] = useState<SubmissionDoc[]>([]);
+  const [guestSubmissionIds, setGuestSubmissionIds] = useState<string[]>(loadSavedGuestIds);
+  const [guestResultBundles, setGuestResultBundles] = useState<GuestResultBundle[]>([]);
+
+  const [seeding, setSeeding] = useState(false);
+  const autoSeededRef = useRef(false);
+
+  // Active exam runner session state (supports both authenticated Firestore and direct guest server mode)
+  const [activeRunner, setActiveRunner] = useState<{
+    exam: ExamMetadata;
+    questions: CBTQuestion[];
+    submission: SubmissionDoc;
+    transportMode: 'firestore' | 'guest_server';
+  } | null>(null);
+
+  const [selectedResultExamId, setSelectedResultExamId] = useState<string | null>(null);
+  const [runtimeBanner, setRuntimeBanner] = useState<string | null>(null);
+
+  const recordGuestSubmissionId = useCallback((subId: string) => {
+    setGuestSubmissionIds((prev) => {
+      if (prev.includes(subId)) return prev;
+      const next = [subId, ...prev].slice(0, 30);
+      try {
+        localStorage.setItem(GUEST_SUBMISSION_IDS_KEY, JSON.stringify(next));
+      } catch {
+        // ignore
+      }
+      return next;
+    });
+  }, []);
+
+  const fetchPublicExams = useCallback(async () => {
+    setPublicExamsLoading(true);
+    try {
+      const res = await fetch('/api/cbt/exams', { cache: 'no-store' });
+      if (res.ok) {
+        const data = (await res.json()) as { exams?: ExamMetadata[] };
+        setPublicExams(data.exams || []);
+      }
+    } catch {
+      // ignore transient network failure
+    } finally {
+      setPublicExamsLoading(false);
+    }
+  }, []);
+
+  const fetchGuestResults = useCallback(async (ids: string[]) => {
+    if (ids.length === 0) {
+      setGuestResultBundles([]);
+      return;
+    }
+    try {
+      const res = await fetch('/api/cbt/student/results', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids }),
+      });
+      if (res.ok) {
+        const data = (await res.json()) as { results?: GuestResultBundle[] };
+        setGuestResultBundles(data.results || []);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!user) {
+      void fetchPublicExams();
+    }
+  }, [user, fetchPublicExams]);
+
+  useEffect(() => {
+    if (!user && guestSubmissionIds.length > 0) {
+      void fetchGuestResults(guestSubmissionIds);
+    }
+  }, [user, guestSubmissionIds, activeView, fetchGuestResults]);
+
+  // Default admin landing view to teacher dashboard on first sign-in
+  const initializedViewRef = useRef(false);
+  useEffect(() => {
+    if (!authLoading && user && !initializedViewRef.current) {
+      initializedViewRef.current = true;
+      if (isAdmin) {
+        setActiveView('teacher');
+      } else {
+        setActiveView('exams');
+      }
+    }
+    if (!user) {
+      initializedViewRef.current = false;
+      autoSeededRef.current = false;
+      setActiveRunner((prev) => (prev?.transportMode === 'firestore' ? null : prev));
+    }
+  }, [authLoading, user, isAdmin]);
+
+  // Listen to exams collection when signed in via Google
+  useEffect(() => {
+    if (!user) {
+      setExams([]);
+      setExamsLoading(false);
+      return;
+    }
+
+    setExamsLoading(true);
+    const q = isBootstrappedAdmin
+      ? query(collection(db, 'exams'))
+      : query(collection(db, 'exams'), where('status', 'in', ['published', 'closed']));
+
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list: ExamMetadata[] = [];
+        snap.forEach((docSnap) => {
+          list.push(docSnap.data() as ExamMetadata);
+        });
+        setExams(list);
+        setExamsLoading(false);
+      },
+      (error) => {
+        setExamsLoading(false);
+        handleFirestoreError(error, OperationType.LIST, 'exams');
+      }
+    );
+
+    return () => unsub();
+  }, [user, isBootstrappedAdmin]);
+
+  // Auto-seed built-in Sejarah X-XII packages once if database is empty when admin signs in
+  const handleSeedBuiltIn = useCallback(async () => {
+    if (!user || !isAdmin || seeding) return;
+    setSeeding(true);
+    setRuntimeBanner(null);
+    try {
+      await seedBuiltInExamsToFirestore(user.uid);
+    } catch (err) {
+      const msg =
+        err instanceof Error ? err.message : 'Gagal menyinkronkan bank soal ke server.';
+      setRuntimeBanner(`Sinkronisasi bank soal gagal: ${msg}`);
+    } finally {
+      setSeeding(false);
+    }
+  }, [user, isAdmin, seeding]);
+
+  useEffect(() => {
+    if (
+      user &&
+      isBootstrappedAdmin &&
+      !examsLoading &&
+      exams.length === 0 &&
+      !autoSeededRef.current
+    ) {
+      autoSeededRef.current = true;
+      void handleSeedBuiltIn();
+    }
+  }, [user, isBootstrappedAdmin, examsLoading, exams.length, handleSeedBuiltIn]);
+
+  // Listen to current signed-in student's own submissions
+  useEffect(() => {
+    if (!user) {
+      setMySubmissions([]);
+      return;
+    }
+    const q = query(
+      collection(db, 'submissions'),
+      where('studentUid', '==', user.uid)
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        const list: SubmissionDoc[] = [];
+        snap.forEach((docSnap) => {
+          list.push(docSnap.data() as SubmissionDoc);
+        });
+        setMySubmissions(list);
+      },
+      (error) => {
+        handleFirestoreError(error, OperationType.LIST, 'submissions');
+      }
+    );
+    return () => unsub();
+  }, [user]);
+
+  const submissionsByExam = useMemo(() => {
+    const map: Record<string, SubmissionDoc> = {};
+    for (const s of mySubmissions) map[s.examId] = s;
+    return map;
+  }, [mySubmissions]);
+
+  const examsById = useMemo(() => {
+    const map: Record<string, ExamMetadata> = {};
+    for (const ex of publicExams) map[ex.id] = ex;
+    for (const ex of exams) map[ex.id] = ex;
+    return map;
+  }, [exams, publicExams]);
+
+  const handleStartOrResume = useCallback(
+    async (exam: ExamMetadata) => {
+      if (!user || !profile) {
+        setProfileModalOpen(true);
+        return;
+      }
+      if (exam.status !== 'published') {
+        setRuntimeBanner('Paket ujian ini belum dibuka atau sudah ditutup oleh guru.');
+        return;
+      }
+      setRuntimeBanner(null);
+      await syncTime();
+
+      try {
+        const paperSnap = await getDoc(doc(db, 'examPapers', exam.id));
+        if (!paperSnap.exists()) {
+          setRuntimeBanner('Naskah soal belum tersedia di server.');
+          return;
+        }
+        const paper = paperSnap.data() as ExamPaperDoc;
+        const questions = hydrateQuestionsFromFirestore(paper.questions || []);
+
+        const submissionId = `${exam.id}_${user.uid}`;
+        const subRef = doc(db, 'submissions', submissionId);
+        const existingSnap = await getDoc(subRef);
+
+        let subDoc: SubmissionDoc;
+        if (existingSnap.exists()) {
+          subDoc = existingSnap.data() as SubmissionDoc;
+          if (subDoc.status !== 'in_progress') {
+            setSelectedResultExamId(exam.id);
+            setActiveView('results');
+            return;
+          }
+        } else {
+          const objectiveMax = questions
+            .filter(
+              (q) =>
+                q.type !== 'URAIAN' ||
+                (exam.essayMode === 'mcq_analysis' && q.options && q.options.length > 0)
+            )
+            .reduce((acc, q) => acc + (q.maxScore || 2), 0);
+          const essayMax = questions
+            .filter(
+              (q) =>
+                q.type === 'URAIAN' &&
+                (exam.essayMode === 'written' || !q.options || q.options.length === 0)
+            )
+            .reduce((acc, q) => acc + (q.maxScore || 10), 0);
+
+          const serverNow = getServerNowMs();
+          const endTimeMs = serverNow + exam.durationMinutes * 60 * 1000;
+          const studentKelas =
+            profile.kelas === 'Guru'
+              ? 'Guru'
+              : `Kelas ${profile.kelas}${profile.rombel ? ` (${profile.rombel})` : ''}`;
+
+          const payload = {
+            id: submissionId,
+            examId: exam.id,
+            examOwnerUid: exam.createdBy,
+            examTitle: exam.title,
+            examGrade: exam.grade,
+            studentUid: user.uid,
+            studentName: profile.displayName || user.displayName || 'Peserta',
+            studentNisn: profile.nisn || '-',
+            studentKelas,
+            status: 'in_progress' as const,
+            answers: {},
+            flaggedQuestions: [],
+            currentIndex: 0,
+            violationCount: 0,
+            endTimeMs,
+            objectiveScore: 0,
+            objectiveMax,
+            essayScores: {},
+            essayFeedback: {},
+            essayMax,
+            totalScore: 0,
+            percentageScore: 0,
+            gradedBy: '',
+            startedAt: serverTimestamp(),
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          };
+
+          await setDoc(subRef, payload);
+          subDoc = {
+            ...payload,
+            startedAt: undefined,
+            createdAt: undefined,
+            updatedAt: undefined,
+          };
+        }
+
+        setActiveRunner({
+          exam,
+          questions,
+          submission: subDoc,
+          transportMode: 'firestore',
+        });
+      } catch (error) {
+        handleFirestoreError(error, OperationType.WRITE, `submissions/${exam.id}_${user.uid}`);
+      }
+    },
+    [user, profile, syncTime, getServerNowMs]
+  );
+
+  return (
+    <div className="min-h-screen bg-slate-50 flex flex-col">
+      <Navbar
+        activeView={activeView}
+        onNavigate={(view) => {
+          setActiveRunner(null);
+          setActiveView(view);
+        }}
+        isSignedIn={Boolean(user)}
+        hasGuestResults={guestResultBundles.length > 0}
+        isAdmin={isAdmin}
+        profile={profile}
+        email={user?.email || null}
+        examRunning={Boolean(activeRunner)}
+        guestStudentLabel={
+          activeRunner?.transportMode === 'guest_server'
+            ? `${activeRunner.submission.studentName} · ${activeRunner.submission.studentNisn}`
+            : undefined
+        }
+        onLogin={() => void loginWithGoogle()}
+        onLogout={() => void logout()}
+        onOpenProfile={() => setProfileModalOpen(true)}
+      />
+
+      {runtimeBanner && (
+        <div className="max-w-7xl mx-auto w-full px-4 sm:px-6 pt-4">
+          <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 text-sm text-amber-900 flex items-center justify-between">
+            <span>{runtimeBanner}</span>
+            <button
+              type="button"
+              onClick={() => setRuntimeBanner(null)}
+              className="text-xs font-semibold underline cursor-pointer"
+            >
+              Tutup
+            </button>
+          </div>
+        </div>
+      )}
+
+      {authLoading ? (
+        <main className="flex-1 flex items-center justify-center p-8">
+          <div className="text-sm text-slate-500">Menghubungkan ke server dan database...</div>
+        </main>
+      ) : activeRunner ? (
+        <CBTRunner
+          exam={activeRunner.exam}
+          questions={activeRunner.questions}
+          initialSubmission={activeRunner.submission}
+          transportMode={activeRunner.transportMode}
+          getServerNowMs={getServerNowMs}
+          onFinished={(examId, submittedDoc) => {
+            const wasGuest = activeRunner.transportMode === 'guest_server';
+            setActiveRunner(null);
+            setSelectedResultExamId(examId);
+            if (wasGuest && submittedDoc) {
+              recordGuestSubmissionId(submittedDoc.id);
+              void fetchGuestResults([submittedDoc.id, ...guestSubmissionIds]);
+            }
+            setActiveView('results');
+          }}
+          onExitTemp={() => {
+            setActiveRunner(null);
+            setActiveView('exams');
+          }}
+        />
+      ) : !user ? (
+        activeView === 'results' ? (
+          <ResultReviewView
+            submissions={[]}
+            examsById={examsById}
+            guestBundles={guestResultBundles}
+            selectedExamId={selectedResultExamId}
+            onSelectExamId={setSelectedResultExamId}
+            onBackToExams={() => setActiveView('exams')}
+          />
+        ) : (
+          <StudentEntryPortal
+            exams={publicExams}
+            loadingExams={publicExamsLoading}
+            onEnterExam={async ({ exam, questions, submission }) => {
+              await syncTime();
+              setActiveRunner({
+                exam,
+                questions,
+                submission,
+                transportMode: 'guest_server',
+              });
+            }}
+            onViewCompletedResult={(subId, examId) => {
+              recordGuestSubmissionId(subId);
+              setSelectedResultExamId(examId);
+              void fetchGuestResults([subId, ...guestSubmissionIds]);
+              setActiveView('results');
+            }}
+            onRecordGuestSubmissionId={recordGuestSubmissionId}
+            onTeacherLogin={() => void loginWithGoogle()}
+            authError={authError}
+          />
+        )
+      ) : activeView === 'teacher' && isAdmin ? (
+        <TeacherDashboard
+          adminUid={user.uid}
+          isBootstrappedAdmin={isBootstrappedAdmin}
+          exams={exams}
+          seeding={seeding}
+          onSeedBuiltIn={handleSeedBuiltIn}
+          onSwitchToStudentPreview={() => setActiveView('exams')}
+        />
+      ) : activeView === 'results' ? (
+        <ResultReviewView
+          submissions={mySubmissions}
+          examsById={examsById}
+          selectedExamId={selectedResultExamId}
+          onSelectExamId={setSelectedResultExamId}
+          onBackToExams={() => setActiveView('exams')}
+        />
+      ) : (
+        <ExamListPortal
+          exams={exams}
+          submissionsByExam={submissionsByExam}
+          profile={profile}
+          isAdmin={isAdmin}
+          seeding={seeding}
+          loading={examsLoading}
+          onSeedBuiltIn={handleSeedBuiltIn}
+          onStartOrResume={handleStartOrResume}
+          onOpenResults={(examId) => {
+            setSelectedResultExamId(examId);
+            setActiveView('results');
+          }}
+          onOpenTeacherPanel={() => setActiveView('teacher')}
+        />
+      )}
+
+      <ProfileModal
+        open={Boolean(user) && (needsProfileSetup || profileModalOpen)}
+        required={needsProfileSetup}
+        initialName={user?.displayName || ''}
+        profile={profile}
+        isAdmin={isAdmin}
+        onSave={async (data) => {
+          await saveProfile(data);
+          setProfileModalOpen(false);
+        }}
+        onClose={() => setProfileModalOpen(false)}
+      />
+    </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppContent />
+    </ErrorBoundary>
+  );
+}
