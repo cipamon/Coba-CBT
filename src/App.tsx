@@ -36,7 +36,9 @@ function loadSavedGuestIds(): string[] {
     const raw = localStorage.getItem(GUEST_SUBMISSION_IDS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed.filter((x) => typeof x === 'string');
+      if (Array.isArray(parsed)) {
+        return Array.from(new Set(parsed.filter((x) => typeof x === 'string')));
+      }
     }
   } catch {
     // ignore
@@ -115,7 +117,8 @@ function AppContent() {
   }, []);
 
   const fetchGuestResults = useCallback(async (ids: string[]) => {
-    if (ids.length === 0) {
+    const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
+    if (uniqueIds.length === 0) {
       setGuestResultBundles([]);
       return;
     }
@@ -123,7 +126,7 @@ function AppContent() {
       const res = await fetch('/api/cbt/student/results', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ids }),
+        body: JSON.stringify({ ids: uniqueIds }),
       });
       if (res.ok) {
         const data = (await res.json()) as { results?: GuestResultBundle[] };
@@ -428,7 +431,9 @@ function AppContent() {
             setSelectedResultExamId(examId);
             if (wasGuest && submittedDoc) {
               recordGuestSubmissionId(submittedDoc.id);
-              void fetchGuestResults([submittedDoc.id, ...guestSubmissionIds]);
+              void fetchGuestResults(
+                Array.from(new Set([submittedDoc.id, ...guestSubmissionIds]))
+              );
             }
             setActiveView('results');
           }}
@@ -463,7 +468,7 @@ function AppContent() {
             onViewCompletedResult={(subId, examId) => {
               recordGuestSubmissionId(subId);
               setSelectedResultExamId(examId);
-              void fetchGuestResults([subId, ...guestSubmissionIds]);
+              void fetchGuestResults(Array.from(new Set([subId, ...guestSubmissionIds])));
               setActiveView('results');
             }}
             onRecordGuestSubmissionId={recordGuestSubmissionId}

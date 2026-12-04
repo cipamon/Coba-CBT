@@ -15,6 +15,7 @@ export const SEJARAH_XII_META = {
   requireToken: false,
   status: 'published' as const,
   showResultToStudent: true,
+  showDiscussionToStudent: false,
   essayMode: 'written' as const,
   shuffleQuestions: false,
   totalQuestions: 40,

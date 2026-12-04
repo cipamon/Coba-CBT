@@ -89,8 +89,8 @@ service cloud.firestore {
         data.keys().hasOnly([
           'id', 'title', 'subject', 'grade', 'phase', 'academicYear', 'semester',
           'description', 'durationMinutes', 'token', 'requireToken', 'status',
-          'showResultToStudent', 'essayMode', 'shuffleQuestions', 'totalQuestions',
-          'maxRawScore', 'createdBy', 'createdAt', 'updatedAt'
+          'showResultToStudent', 'showDiscussionToStudent', 'essayMode', 'shuffleQuestions',
+          'totalQuestions', 'maxRawScore', 'createdBy', 'createdAt', 'updatedAt'
         ]) &&
         data.id is string && data.id == examId && isValidId(data.id) &&
         data.title is string && data.title.size() >= 3 && data.title.size() <= 180 &&
@@ -105,6 +105,7 @@ service cloud.firestore {
         data.requireToken is bool &&
         data.status in ['draft', 'published', 'closed'] &&
         data.showResultToStudent is bool &&
+        (!('showDiscussionToStudent' in data) || data.showDiscussionToStudent is bool) &&
         data.essayMode in ['written', 'mcq_analysis'] &&
         data.shuffleQuestions is bool &&
         data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
@@ -293,7 +294,7 @@ service cloud.firestore {
         isAdmin() ||
         (
           isVerifiedUser() &&
-          get(/databases/$(database)/documents/exams/$(examId)).data.showResultToStudent == true &&
+          get(/databases/$(database)/documents/exams/$(examId)).data.get('showDiscussionToStudent', false) == true &&
           get(/databases/$(database)/documents/submissions/$(examId + '_' + request.auth.uid)).data.status in ['submitted', 'graded']
         )
       );

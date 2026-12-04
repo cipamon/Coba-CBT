@@ -30,6 +30,16 @@ export interface GuestResultBundle {
   keys: Record<string, AnswerKeyEntry> | null;
 }
 
+interface ScoreSummaryNumbers {
+  objectiveScore: number;
+  objectiveMax: number;
+  essayScore: number;
+  essayMax: number;
+  totalScore: number;
+  maxTotalScore: number;
+  percentageScore: number;
+}
+
 interface ResultReviewViewProps {
   submissions: SubmissionDoc[];
   examsById: Record<string, ExamMetadata>;
@@ -74,46 +84,56 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
   const firestoreSubs = submissions.filter(
     (s) => s.status === 'submitted' || s.status === 'graded'
   );
-  const allSubs = guestBundles.length > 0 && firestoreSubs.length === 0
-    ? guestBundles.map((b) => b.submission)
-    : firestoreSubs;
+  const rawSubs =
+    guestBundles.length > 0 && firestoreSubs.length === 0
+      ? guestBundles.map((b) => b.submission)
+      : firestoreSubs;
+  const allSubs = Array.from(
+    new Map(rawSubs.map((s) => [s.id, s])).values()
+  );
 
   const activeSub =
     allSubs.find((s) => s.examId === selectedExamId) || allSubs[0] || null;
   const guestMatch = activeSub
     ? guestBundles.find((b) => b.submission.id === activeSub.id)
     : undefined;
-  const activeExam = guestMatch?.exam || (activeSub ? examsById[activeSub.examId] : undefined);
+  const activeExam =
+    guestMatch?.exam || (activeSub ? examsById[activeSub.examId] : undefined);
+
+  const showResult = activeExam ? activeExam.showResultToStudent !== false : true;
+  const showDiscussion = showResult && Boolean(activeExam?.showDiscussionToStudent);
 
   const [questions, setQuestions] = useState<CBTQuestion[]>([]);
   const [keysDoc, setKeysDoc] = useState<AnswerKeyBundleDoc | null>(null);
+  const [serverScorePreview, setServerScorePreview] =
+    useState<ScoreSummaryNumbers | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
   const [expandedQuestionId, setExpandedQuestionId] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!activeSub || !activeExam) {
+    setServerScorePreview(null);
+    if (!activeSub || !activeExam || !showResult) {
       setQuestions([]);
       setKeysDoc(null);
       return;
     }
 
     if (guestMatch) {
-      setQuestions(guestMatch.questions || []);
-      setKeysDoc(
-        guestMatch.keys
-          ? {
-              examId: activeExam.id,
-              keys: guestMatch.keys,
-              updatedBy: 'server',
-            }
-          : null
-      );
-      return;
-    }
-
-    if (!activeExam.showResultToStudent) {
-      setQuestions([]);
-      setKeysDoc(null);
+      if (showDiscussion) {
+        setQuestions(guestMatch.questions || []);
+        setKeysDoc(
+          guestMatch.keys
+            ? {
+                examId: activeExam.id,
+                keys: guestMatch.keys,
+                updatedBy: 'server',
+              }
+            : null
+        );
+      } else {
+        setQuestions([]);
+        setKeysDoc(null);
+      }
       return;
     }
 
@@ -121,6 +141,31 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
     const loadDetails = async () => {
       setLoadingDetail(true);
       try {
+        if (!showDiscussion) {
+          setQuestions([]);
+          setKeysDoc(null);
+          if (activeSub.status !== 'graded') {
+            try {
+              const res = await fetch('/api/cbt/score-preview', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  examId: activeExam.id,
+                  answers: activeSub.answers || {},
+                  essayScores: activeSub.essayScores || {},
+                }),
+              });
+              if (res.ok && !cancelled) {
+                const data = (await res.json()) as { summary?: ScoreSummaryNumbers };
+                if (data.summary) setServerScorePreview(data.summary);
+              }
+            } catch {
+              // fallback to submission values
+            }
+          }
+          return;
+        }
+
         let paperQuestions: CBTQuestion[] = [];
         try {
           const paperSnap = await getDoc(doc(db, 'examPapers', activeExam.id));
@@ -151,10 +196,10 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [activeSub, activeExam, guestMatch]);
+  }, [activeSub, activeExam, guestMatch, showResult, showDiscussion]);
 
-  const summary: SubmissionScoreSummary | null =
-    activeSub && activeExam && keysDoc && questions.length > 0
+  const discussionSummary: SubmissionScoreSummary | null =
+    showDiscussion && activeSub && activeExam && keysDoc && questions.length > 0
       ? evaluateSubmission(
           questions,
           keysDoc.keys,
@@ -163,6 +208,38 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
           activeSub.essayScores || {}
         )
       : null;
+
+  const fallbackSubSummary: ScoreSummaryNumbers | null =
+    showResult && activeSub
+      ? (() => {
+          const essayScore = Object.values(activeSub.essayScores || {}).reduce(
+            (acc, val) => acc + (Number(val) || 0),
+            0
+          );
+          const maxTotal = (activeSub.objectiveMax || 0) + (activeSub.essayMax || 0);
+          if (maxTotal <= 0 && activeSub.status !== 'graded') return null;
+          return {
+            objectiveScore: activeSub.objectiveScore,
+            objectiveMax: activeSub.objectiveMax,
+            essayScore,
+            essayMax: activeSub.essayMax,
+            totalScore: activeSub.totalScore,
+            maxTotalScore: maxTotal,
+            percentageScore: activeSub.percentageScore,
+          };
+        })()
+      : null;
+
+  const displayNumbers: ScoreSummaryNumbers | null = showResult
+    ? discussionSummary || serverScorePreview || fallbackSubSummary
+    : null;
+
+  const feedbackEntries =
+    showResult && activeSub?.essayFeedback
+      ? Object.entries(activeSub.essayFeedback).filter(([, note]) =>
+          Boolean(note && note.trim())
+        )
+      : [];
 
   return (
     <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-10 space-y-6">
@@ -202,6 +279,11 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
           <aside className="lg:col-span-4 space-y-2.5">
             {allSubs.map((sub) => {
               const selected = activeSub?.id === sub.id;
+              const subExam =
+                guestBundles.find((b) => b.submission.id === sub.id)?.exam ||
+                examsById[sub.examId];
+              const canShowSubScore = subExam ? subExam.showResultToStudent !== false : true;
+
               return (
                 <button
                   key={sub.id}
@@ -214,12 +296,13 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                   }`}
                 >
                   <div className="text-xs font-mono text-slate-500">
-                    Kelas {sub.examGrade} · {sub.status === 'graded' ? 'Dinilai Guru' : 'Terkumpul'}
+                    Kelas {sub.examGrade} ·{' '}
+                    {sub.status === 'graded' ? 'Dinilai' : 'Terkumpul'}
                   </div>
                   <div className="mt-1 font-display font-semibold text-sm text-slate-900">
                     {sub.examTitle}
                   </div>
-                  {sub.status === 'graded' && (
+                  {canShowSubScore && sub.status === 'graded' && (
                     <div className="mt-2 font-mono text-sm font-bold text-blue-700">
                       Nilai Akhir: {sub.percentageScore}
                     </div>
@@ -245,18 +328,23 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                     </div>
 
                     <div className="text-right">
-                      {activeSub.status === 'graded' ? (
+                      {!showResult ? (
+                        <div className="inline-flex items-center gap-1.5 text-sm font-medium text-emerald-700">
+                          <CheckCircle2 className="w-4 h-4" />
+                          Jawaban Tersimpan
+                        </div>
+                      ) : activeSub.status === 'graded' ? (
                         <div>
                           <div className="text-xs text-slate-500">Nilai Akhir (Skala 100)</div>
                           <div className="font-mono text-3xl font-bold text-blue-700 tabular-nums">
                             {activeSub.percentageScore}
                           </div>
                         </div>
-                      ) : summary ? (
+                      ) : displayNumbers ? (
                         <div>
                           <div className="text-xs text-slate-500">Skor Objektif Sementara</div>
                           <div className="font-mono text-2xl font-bold text-slate-900 tabular-nums">
-                            {summary.objectiveScore} / {summary.objectiveMax}
+                            {displayNumbers.objectiveScore} / {displayNumbers.objectiveMax}
                           </div>
                         </div>
                       ) : (
@@ -268,30 +356,28 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                     </div>
                   </div>
 
-                  {summary && (
+                  {showResult && displayNumbers && (
                     <div className="pt-4 border-t border-slate-100 grid grid-cols-2 sm:grid-cols-4 gap-4 text-sm">
                       <div>
                         <div className="text-xs text-slate-500">Skor PG/PGK/BS</div>
                         <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                          {summary.objectiveScore} / {summary.objectiveMax}
+                          {displayNumbers.objectiveScore} / {displayNumbers.objectiveMax}
                         </div>
                       </div>
                       <div>
                         <div className="text-xs text-slate-500">Skor Uraian</div>
                         <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                          {summary.essayMax === 0
+                          {displayNumbers.essayMax === 0
                             ? 'Mode Pilihan'
                             : activeSub.status === 'graded'
-                              ? `${summary.essayScore} / ${summary.essayMax}`
+                              ? `${displayNumbers.essayScore} / ${displayNumbers.essayMax}`
                               : 'Menunggu Koreksi'}
                         </div>
                       </div>
                       <div>
                         <div className="text-xs text-slate-500">Total Poin</div>
                         <div className="font-mono font-semibold text-slate-900 mt-0.5">
-                          {activeSub.status === 'graded'
-                            ? `${activeSub.totalScore} / ${summary.maxTotalScore}`
-                            : `${summary.totalScore} / ${summary.maxTotalScore}`}
+                          {displayNumbers.totalScore} / {displayNumbers.maxTotalScore}
                         </div>
                       </div>
                       <div>
@@ -304,29 +390,64 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                   )}
                 </div>
 
-                {!activeExam.showResultToStudent ? (
+                {!showResult ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
                     <Lock className="w-8 h-8 text-slate-400 mx-auto" />
                     <h3 className="mt-3 font-display text-base font-semibold text-slate-900">
-                      Pembahasan &amp; Nilai Ditutup Sementara oleh Guru
+                      Nilai &amp; Pembahasan Ditutup Sementara oleh Guru
                     </h3>
                     <p className="mt-1.5 text-sm text-slate-600">
                       Lembar jawaban Anda telah tersimpan aman di server. Guru akan membuka hasil
                       dan pembahasan setelah seluruh peserta selesai mengerjakan.
                     </p>
                   </div>
+                ) : !showDiscussion ? (
+                  <div className="space-y-4">
+                    {feedbackEntries.length > 0 && (
+                      <div className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+                        <div className="flex items-center gap-2 text-sm font-bold text-slate-900">
+                          <MessageSquareText className="w-4 h-4 text-blue-700" />
+                          Catatan Koreksi Uraian dari Guru
+                        </div>
+                        <div className="space-y-2">
+                          {feedbackEntries.map(([qId, note], idx) => (
+                            <div
+                              key={qId}
+                              className="p-3 rounded-lg bg-blue-50/70 border border-blue-200 text-sm text-slate-800"
+                            >
+                              <span className="font-mono text-xs font-semibold text-blue-800 block">
+                                Catatan Butir Uraian #{idx + 1}
+                              </span>
+                              <p className="mt-0.5">{note}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
+                      <Lock className="w-8 h-8 text-slate-400 mx-auto" />
+                      <h3 className="mt-3 font-display text-base font-semibold text-slate-900">
+                        Pembahasan &amp; Kunci Jawaban Belum Dibuka
+                      </h3>
+                      <p className="mt-1.5 text-sm text-slate-600">
+                        Skor dan hasil pengerjaan Anda sudah ditampilkan di atas, sementara kunci
+                        jawaban dan pembahasan butir soal diatur tetap tertutup oleh guru pengampu.
+                      </p>
+                    </div>
+                  </div>
                 ) : loadingDetail ? (
                   <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-600">
                     Memuat kunci jawaban dan pembahasan dari server...
                   </div>
-                ) : summary ? (
+                ) : discussionSummary ? (
                   <div className="space-y-3">
                     <h3 className="font-display text-base font-bold text-slate-900">
                       Tinjauan Butir Soal &amp; Pembahasan
                     </h3>
 
                     {questions.map((q, idx) => {
-                      const evalItem = summary.perQuestion[q.id];
+                      const evalItem = discussionSummary.perQuestion[q.id];
                       const key = keysDoc?.keys[q.id];
                       const studentVal = activeSub.answers?.[q.id];
                       const expanded = expandedQuestionId === q.id;
@@ -406,7 +527,9 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
                                     Kunci / Pedoman Jawaban
                                   </div>
                                   <div className="text-slate-900 whitespace-pre-line">
-                                    {q.type === 'PG' || (q.type === 'URAIAN' && activeExam.essayMode === 'mcq_analysis')
+                                    {q.type === 'PG' ||
+                                    (q.type === 'URAIAN' &&
+                                      activeExam.essayMode === 'mcq_analysis')
                                       ? key?.correctOption || '—'
                                       : q.type === 'PGK'
                                         ? key?.correctOptions?.join(', ') || '—'

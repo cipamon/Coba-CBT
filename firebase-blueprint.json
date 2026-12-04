@@ -159,6 +159,9 @@
         "showResultToStudent": {
           "type": "boolean"
         },
+        "showDiscussionToStudent": {
+          "type": "boolean"
+        },
         "essayMode": {
           "type": "string",
           "enum": ["written", "mcq_analysis"]

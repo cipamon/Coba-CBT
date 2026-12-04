@@ -71,6 +71,7 @@ export interface ExamMetadata {
   requireToken: boolean;
   status: 'draft' | 'published' | 'closed';
   showResultToStudent: boolean;
+  showDiscussionToStudent?: boolean;
   essayMode: 'written' | 'mcq_analysis';
   shuffleQuestions: boolean;
   totalQuestions: number;

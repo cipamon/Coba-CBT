@@ -60,10 +60,23 @@ function loadStore(): StoreFileShape {
     if (fs.existsSync(STORE_PATH)) {
       const raw = fs.readFileSync(STORE_PATH, 'utf-8');
       const parsed = JSON.parse(raw) as Partial<StoreFileShape>;
+      const normalizedExams: Record<string, StoredExamBundle> = {};
+      if (parsed.exams && Object.keys(parsed.exams).length > 0) {
+        for (const [id, bundle] of Object.entries(parsed.exams)) {
+          normalizedExams[id] = {
+            ...bundle,
+            meta: {
+              ...bundle.meta,
+              showResultToStudent: bundle.meta.showResultToStudent !== false,
+              showDiscussionToStudent: Boolean(bundle.meta.showDiscussionToStudent),
+            },
+          };
+        }
+      }
       storeCache = {
         exams:
-          parsed.exams && Object.keys(parsed.exams).length > 0
-            ? parsed.exams
+          Object.keys(normalizedExams).length > 0
+            ? normalizedExams
             : buildInitialExams(),
         submissions: parsed.submissions || {},
         teacherEmails: Array.isArray(parsed.teacherEmails) ? parsed.teacherEmails : [],
@@ -122,7 +135,11 @@ export function getStoredExam(examId: string): StoredExamBundle | undefined {
 export function upsertStoredExam(bundle: StoredExamBundle): void {
   const store = loadStore();
   store.exams[bundle.meta.id] = {
-    meta: bundle.meta,
+    meta: {
+      ...bundle.meta,
+      showResultToStudent: bundle.meta.showResultToStudent !== false,
+      showDiscussionToStudent: Boolean(bundle.meta.showDiscussionToStudent),
+    },
     questions: hydrateQuestionsFromFirestore(bundle.questions),
     keys: bundle.keys,
   };
@@ -394,19 +411,83 @@ export function getGuestResultsByIds(ids: string[]): Array<{
     keys: Record<string, AnswerKeyEntry> | null;
   }> = [];
 
-  for (const id of ids) {
+  const uniqueIds = Array.from(new Set(ids.filter((id) => typeof id === 'string' && id.length > 0)));
+  for (const id of uniqueIds) {
     const sub = store.submissions[id];
     if (!sub || (sub.status !== 'submitted' && sub.status !== 'graded')) continue;
     const bundle = store.exams[sub.examId] || null;
-    const allowReview = Boolean(bundle?.meta.showResultToStudent);
+    const showResult = bundle ? bundle.meta.showResultToStudent !== false : true;
+    const showDiscussion = Boolean(bundle?.meta.showDiscussionToStudent);
+    const allowDiscussion = showResult && showDiscussion && Boolean(bundle);
+
+    const safeSub: SubmissionDoc = showResult
+      ? sub
+      : {
+          ...sub,
+          objectiveScore: 0,
+          essayScores: {},
+          essayFeedback: {},
+          totalScore: 0,
+          percentageScore: 0,
+        };
+
     out.push({
-      submission: sub,
+      submission: safeSub,
       exam: bundle ? bundle.meta : null,
-      questions: allowReview && bundle ? bundle.questions : [],
-      keys: allowReview && bundle ? bundle.keys : null,
+      questions: allowDiscussion && bundle ? bundle.questions : [],
+      keys: allowDiscussion && bundle ? bundle.keys : null,
     });
   }
   return out;
+}
+
+export function computeScorePreview(params: {
+  examId: string;
+  answers: Record<string, StudentAnswerValue>;
+  essayScores?: Record<string, number>;
+}):
+  | {
+      ok: true;
+      summary: {
+        objectiveScore: number;
+        objectiveMax: number;
+        essayScore: number;
+        essayMax: number;
+        totalScore: number;
+        maxTotalScore: number;
+        percentageScore: number;
+        ungradedEssayCount: number;
+      };
+    }
+  | { ok: false; status: number; error: string } {
+  const store = loadStore();
+  const bundle = store.exams[params.examId];
+  if (!bundle) {
+    return { ok: false, status: 404, error: 'Paket ujian tidak ditemukan.' };
+  }
+  if (bundle.meta.showResultToStudent === false) {
+    return { ok: false, status: 403, error: 'Hasil ujian sementara ditutup oleh guru.' };
+  }
+  const evalRes = evaluateSubmission(
+    bundle.questions,
+    bundle.keys,
+    params.answers || {},
+    bundle.meta.essayMode,
+    params.essayScores || {}
+  );
+  return {
+    ok: true,
+    summary: {
+      objectiveScore: evalRes.objectiveScore,
+      objectiveMax: evalRes.objectiveMax,
+      essayScore: evalRes.essayScore,
+      essayMax: evalRes.essayMax,
+      totalScore: evalRes.totalScore,
+      maxTotalScore: evalRes.maxTotalScore,
+      percentageScore: evalRes.percentageScore,
+      ungradedEssayCount: evalRes.ungradedEssayCount,
+    },
+  };
 }
 
 export function listAllGuestSubmissions(): SubmissionDoc[] {

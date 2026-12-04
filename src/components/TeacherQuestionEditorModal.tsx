@@ -41,6 +41,8 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
   const [durationMinutes, setDurationMinutes] = useState(90);
   const [token, setToken] = useState('SEJ-2026');
   const [requireToken, setRequireToken] = useState(false);
+  const [showResultToStudent, setShowResultToStudent] = useState(true);
+  const [showDiscussionToStudent, setShowDiscussionToStudent] = useState(false);
 
   const [questions, setQuestions] = useState<CBTQuestion[]>([]);
   const [keys, setKeys] = useState<Record<string, AnswerKeyEntry>>({});
@@ -65,6 +67,8 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
       setDurationMinutes(90);
       setToken('SEJ-2026');
       setRequireToken(false);
+      setShowResultToStudent(true);
+      setShowDiscussionToStudent(false);
 
       const starterId = `q-${Date.now()}`;
       setQuestions([
@@ -109,6 +113,8 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
     setDurationMinutes(exam.durationMinutes);
     setToken(exam.token);
     setRequireToken(exam.requireToken);
+    setShowResultToStudent(exam.showResultToStudent !== false);
+    setShowDiscussionToStudent(Boolean(exam.showDiscussionToStudent));
 
     let cancelled = false;
     const loadExisting = async () => {
@@ -284,7 +290,8 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
         token: token.trim().slice(0, 32),
         requireToken,
         status: exam ? exam.status : ('published' as const),
-        showResultToStudent: exam ? exam.showResultToStudent : true,
+        showResultToStudent,
+        showDiscussionToStudent,
         essayMode: exam ? exam.essayMode : ('written' as const),
         shuffleQuestions: exam ? exam.shuffleQuestions : false,
         totalQuestions: normalizedQuestions.length,
@@ -450,15 +457,33 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
               />
             </div>
 
-            <div className="md:col-span-2 flex items-end pb-1.5">
-              <label className="inline-flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
+            <div className="md:col-span-2 flex flex-wrap items-center gap-x-5 gap-y-2 pb-1">
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={requireToken}
                   onChange={(e) => setRequireToken(e.target.checked)}
                   className="rounded border-slate-300 text-blue-700"
                 />
-                Wajibkan token untuk memulai ujian
+                Wajibkan token
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showResultToStudent}
+                  onChange={(e) => setShowResultToStudent(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-700"
+                />
+                Tampilkan nilai siswa
+              </label>
+              <label className="inline-flex items-center gap-2 text-xs sm:text-sm text-slate-700 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showDiscussionToStudent}
+                  onChange={(e) => setShowDiscussionToStudent(e.target.checked)}
+                  className="rounded border-slate-300 text-blue-700"
+                />
+                Tampilkan pembahasan &amp; kunci
               </label>
             </div>
 

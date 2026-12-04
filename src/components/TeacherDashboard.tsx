@@ -134,7 +134,10 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
   }, []);
 
   const submissions = useMemo(() => {
-    const merged = [...guestSubmissions, ...firestoreSubmissions];
+    const byId = new Map<string, SubmissionDoc>();
+    for (const s of guestSubmissions) byId.set(s.id, s);
+    for (const s of firestoreSubmissions) byId.set(s.id, s);
+    const merged = Array.from(byId.values());
     merged.sort((a, b) => (b.endTimeMs || 0) - (a.endTimeMs || 0));
     return merged;
   }, [guestSubmissions, firestoreSubmissions]);
@@ -204,6 +207,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         | 'requireToken'
         | 'token'
         | 'showResultToStudent'
+        | 'showDiscussionToStudent'
         | 'essayMode'
         | 'shuffleQuestions'
         | 'durationMinutes'
@@ -572,7 +576,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                   </div>
 
                   {/* Quick Settings Controls */}
-                  <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
+                  <div className="pt-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-3 text-xs">
                     <div>
                       <label className="block font-semibold text-slate-600 mb-1">
                         Status Publikasi
@@ -633,7 +637,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
 
                     <div>
                       <label className="block font-semibold text-slate-600 mb-1">
-                        Hasil &amp; Pembahasan
+                        Hasil / Nilai Siswa
                       </label>
                       <button
                         type="button"
@@ -648,7 +652,30 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                             : 'bg-slate-50 border-slate-300 text-slate-700'
                         }`}
                       >
-                        {exam.showResultToStudent ? 'Tampil ke Siswa' : 'Disembunyikan'}
+                        {exam.showResultToStudent ? 'Nilai Ditampilkan' : 'Nilai Disembunyikan'}
+                      </button>
+                    </div>
+
+                    <div>
+                      <label className="block font-semibold text-slate-600 mb-1">
+                        Pembahasan &amp; Kunci
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void handlePatchExam(exam.id, {
+                            showDiscussionToStudent: !exam.showDiscussionToStudent,
+                          })
+                        }
+                        className={`w-full px-2.5 py-1.5 rounded-lg border font-semibold cursor-pointer text-left ${
+                          exam.showDiscussionToStudent
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                            : 'bg-slate-50 border-slate-300 text-slate-700'
+                        }`}
+                      >
+                        {exam.showDiscussionToStudent
+                          ? 'Pembahasan Dibuka'
+                          : 'Pembahasan Ditutup'}
                       </button>
                     </div>
 

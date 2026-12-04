@@ -243,7 +243,7 @@ export const ExamListPortal: React.FC<ExamListPortalProps> = ({
                       <div className="flex items-center gap-1.5 text-sm font-medium text-emerald-700">
                         <CheckCircle2 className="w-4 h-4 shrink-0" />
                         <span>
-                          {sub.status === 'graded'
+                          {sub.status === 'graded' && exam.showResultToStudent !== false
                             ? `Nilai: ${sub.percentageScore}`
                             : 'Sudah Dikumpulkan'}
                         </span>

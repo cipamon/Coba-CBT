@@ -4,6 +4,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import dotenv from 'dotenv';
 import {
+  computeScorePreview,
   deleteGuestSubmission,
   deleteStoredExam,
   getGuestResultsByIds,
@@ -184,6 +185,28 @@ async function startServer() {
       return;
     }
     res.json({ results: getGuestResultsByIds(ids.slice(0, 50)) });
+  });
+
+  app.post('/api/cbt/score-preview', (req, res) => {
+    const { examId, answers, essayScores } = req.body as {
+      examId?: string;
+      answers?: Record<string, StudentAnswerValue>;
+      essayScores?: Record<string, number>;
+    };
+    if (!examId) {
+      res.status(400).json({ error: 'examId wajib diisi.' });
+      return;
+    }
+    const result = computeScorePreview({
+      examId,
+      answers: answers || {},
+      essayScores: essayScores || {},
+    });
+    if (result.ok === false) {
+      res.status(result.status).json({ error: result.error });
+      return;
+    }
+    res.json({ summary: result.summary });
   });
 
   // --- Teacher / Admin Protected Endpoints ---

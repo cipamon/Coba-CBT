@@ -431,7 +431,7 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
                   }
                   className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 hover:underline cursor-pointer"
                 >
-                  Lihat Hasil &amp; Pembahasan
+                  Lihat Hasil Ujian
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
