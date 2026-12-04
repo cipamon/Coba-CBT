@@ -88,12 +88,14 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
   );
 
   const subjects = useMemo(() => {
+    const classMatches = publishedExams.filter((ex) => ex.grade === studentKelas);
+    const source = classMatches.length > 0 ? classMatches : publishedExams;
     const set = new Set<string>();
-    for (const ex of publishedExams) {
+    for (const ex of source) {
       if (ex.subject) set.add(ex.subject);
     }
     return Array.from(set);
-  }, [publishedExams]);
+  }, [publishedExams, studentKelas]);
 
   const [selectedSubject, setSelectedSubject] = useState<string>('');
   const [selectedExamId, setSelectedExamId] = useState<string>('');
@@ -106,7 +108,7 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
     examTitle: string;
   } | null>(null);
 
-  // Sync default subject when exams load
+  // Sync default subject when exams or class change
   useEffect(() => {
     if (subjects.length > 0 && (!selectedSubject || !subjects.includes(selectedSubject))) {
       setSelectedSubject(subjects[0]);
@@ -115,32 +117,25 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
 
   const filteredExams = useMemo(() => {
     return publishedExams
-      .filter((ex) => (!selectedSubject ? true : ex.subject === selectedSubject))
-      .sort((a, b) => {
-        // Put exams matching selected kelas first
-        const aMatch = a.grade === studentKelas ? 0 : 1;
-        const bMatch = b.grade === studentKelas ? 0 : 1;
-        if (aMatch !== bMatch) return aMatch - bMatch;
-        return a.grade.localeCompare(b.grade) || a.title.localeCompare(b.title);
-      });
+      .filter(
+        (ex) =>
+          ex.grade === studentKelas &&
+          (!selectedSubject ? true : ex.subject === selectedSubject)
+      )
+      .sort((a, b) => a.title.localeCompare(b.title));
   }, [publishedExams, selectedSubject, studentKelas]);
 
-  // Auto-select matching exam when kelas or mapel changes
+  // Auto-select first matching exam when kelas or mapel changes
   useEffect(() => {
     if (filteredExams.length === 0) {
       setSelectedExamId('');
       return;
     }
     const stillValid = filteredExams.some((e) => e.id === selectedExamId);
-    const matchingGrade = filteredExams.find((e) => e.grade === studentKelas);
     if (!stillValid) {
-      setSelectedExamId((matchingGrade || filteredExams[0]).id);
-    } else if (matchingGrade && selectedExamId !== matchingGrade.id) {
-      // Keep user's explicit selection unless switching class auto-aligns
-      setSelectedExamId(matchingGrade.id);
+      setSelectedExamId(filteredExams[0].id);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedSubject, studentKelas, publishedExams.length]);
+  }, [filteredExams, selectedExamId]);
 
   const selectedExam = useMemo(
     () => filteredExams.find((e) => e.id === selectedExamId) || null,
@@ -344,67 +339,53 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
                 </div>
               ) : (
                 <>
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                      Mata Pelajaran (Mapel)
-                    </label>
-                    <select
-                      value={selectedSubject}
-                      onChange={(e) => setSelectedSubject(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
-                    >
-                      {subjects.map((subj) => (
-                        <option key={subj} value={subj}>
-                          {subj}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        Mata Pelajaran (Mapel)
+                      </label>
+                      <select
+                        value={selectedSubject}
+                        onChange={(e) => {
+                          setSelectedSubject(e.target.value);
+                          setErrorMsg(null);
+                          setAlreadyDoneInfo(null);
+                        }}
+                        className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                      >
+                        {subjects.map((subj) => (
+                          <option key={subj} value={subj}>
+                            {subj}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                  <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
-                      Pilih Paket Soal
-                    </label>
-                    <div className="space-y-2.5">
-                      {filteredExams.map((ex) => {
-                        const isPicked = ex.id === selectedExamId;
-                        const matchesClass = ex.grade === studentKelas;
-                        return (
-                          <button
-                            key={ex.id}
-                            type="button"
-                            onClick={() => {
-                              setSelectedExamId(ex.id);
-                              setErrorMsg(null);
-                              setAlreadyDoneInfo(null);
-                            }}
-                            className={`w-full text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                              isPicked
-                                ? 'bg-blue-50/70 border-blue-600 ring-1 ring-blue-600'
-                                : 'bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/70'
-                            }`}
-                          >
-                            <div className="flex items-center justify-between gap-2 text-xs text-slate-500">
-                              <span className="font-medium">
-                                {ex.subject} · Kelas {ex.grade} · {ex.phase}
-                              </span>
-                              {matchesClass && (
-                                <span className="font-semibold text-blue-700">
-                                  Sesuai Kelas Anda
-                                </span>
-                              )}
-                            </div>
-                            <div className="mt-1 font-display font-bold text-sm sm:text-base text-slate-900">
-                              {ex.title}
-                            </div>
-                            <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono text-slate-600">
-                              <span>{ex.totalQuestions} Soal</span>
-                              <span>{ex.durationMinutes} Menit</span>
-                              {ex.requireToken && <span>Perlu Token</span>}
-                            </div>
-                          </button>
-                        );
-                      })}
+                    <div>
+                      <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                        Pilih Paket Soal (Kelas {studentKelas})
+                      </label>
+                      {filteredExams.length === 0 ? (
+                        <div className="px-3.5 py-2.5 rounded-lg border border-slate-200 bg-slate-50 text-sm text-slate-500">
+                          Belum ada soal untuk Kelas {studentKelas}
+                        </div>
+                      ) : (
+                        <select
+                          value={selectedExamId}
+                          onChange={(e) => {
+                            setSelectedExamId(e.target.value);
+                            setErrorMsg(null);
+                            setAlreadyDoneInfo(null);
+                          }}
+                          className="w-full px-3.5 py-2.5 rounded-lg border border-slate-300 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-blue-600"
+                        >
+                          {filteredExams.map((ex) => (
+                            <option key={ex.id} value={ex.id}>
+                              {ex.title} ({ex.totalQuestions} Soal · {ex.durationMinutes} Menit)
+                            </option>
+                          ))}
+                        </select>
+                      )}
                     </div>
                   </div>
                 </>
