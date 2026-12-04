@@ -7,6 +7,7 @@ import {
   query,
   serverTimestamp,
   setDoc,
+  updateDoc,
   where,
 } from 'firebase/firestore';
 import { CBTRunner } from './components/CBTRunner';
@@ -20,6 +21,7 @@ import { TeacherDashboard } from './components/TeacherDashboard';
 import { seedBuiltInExamsToFirestore } from './data/seedExams';
 import { useAuthProfile } from './hooks/useAuthProfile';
 import { useServerTimeOffset } from './hooks/useServerTime';
+import { buildPublicExamData } from './lib/examToken';
 import { db, handleFirestoreError, OperationType } from './lib/firebase';
 import { hydrateQuestionsFromFirestore } from './lib/firestoreQuestions';
 import {
@@ -77,6 +79,7 @@ function AppContent() {
 
   const [mySubmissions, setMySubmissions] = useState<SubmissionDoc[]>([]);
   const [guestSubmissionIds, setGuestSubmissionIds] = useState<string[]>(loadSavedGuestIds);
+  const [guestFirestoreSubs, setGuestFirestoreSubs] = useState<SubmissionDoc[]>([]);
   const [guestResultBundles, setGuestResultBundles] = useState<GuestResultBundle[]>([]);
 
   const [seeding, setSeeding] = useState(false);
@@ -152,17 +155,84 @@ function AppContent() {
     }
   }, []);
 
+  // Real-time publicExams catalog listener for direct student cross-device sync
   useEffect(() => {
-    if (!user) {
-      void fetchPublicExams();
-    }
+    if (user) return;
+    const q = query(
+      collection(db, 'publicExams'),
+      where('status', 'in', ['published', 'closed'])
+    );
+    const unsub = onSnapshot(
+      q,
+      (snap) => {
+        if (!snap.empty) {
+          const list: ExamMetadata[] = [];
+          snap.forEach((docSnap) => {
+            const raw = docSnap.data() as Omit<ExamMetadata, 'token'>;
+            list.push({
+              ...raw,
+              token: '',
+            });
+          });
+          list.sort((a, b) => a.grade.localeCompare(b.grade) || a.title.localeCompare(b.title));
+          setPublicExams(list);
+          setPublicExamsLoading(false);
+        } else {
+          void fetchPublicExams();
+        }
+      },
+      () => {
+        void fetchPublicExams();
+      }
+    );
+    return () => unsub();
   }, [user, fetchPublicExams]);
 
+  // Real-time Firestore listener for direct student submissions on this device/browser
   useEffect(() => {
-    if (!user && guestSubmissionIds.length > 0) {
-      void fetchGuestResults(guestSubmissionIds);
+    if (user) {
+      setGuestFirestoreSubs([]);
+      return;
     }
-  }, [user, guestSubmissionIds, activeView, fetchGuestResults]);
+    const firestoreIds = guestSubmissionIds.filter(
+      (id) => !id.startsWith('local_') && !id.startsWith('guest_')
+    );
+    const legacyIds = guestSubmissionIds.filter(
+      (id) => id.startsWith('local_') || id.startsWith('guest_')
+    );
+
+    if (legacyIds.length > 0) {
+      void fetchGuestResults(legacyIds);
+    } else {
+      setGuestResultBundles([]);
+    }
+
+    if (firestoreIds.length === 0) {
+      setGuestFirestoreSubs([]);
+      return;
+    }
+
+    const unsubs = firestoreIds.map((subId) =>
+      onSnapshot(
+        doc(db, 'submissions', subId),
+        (docSnap) => {
+          setGuestFirestoreSubs((prev) => {
+            const without = prev.filter((s) => s.id !== subId);
+            if (!docSnap.exists()) return without;
+            const data = docSnap.data() as SubmissionDoc;
+            return [data, ...without];
+          });
+        },
+        () => {
+          // ignore transient read permission/offline errors
+        }
+      )
+    );
+
+    return () => {
+      for (const unsub of unsubs) unsub();
+    };
+  }, [user, guestSubmissionIds, fetchGuestResults]);
 
   // Default admin landing view to teacher dashboard on first sign-in
   const initializedViewRef = useRef(false);
@@ -242,6 +312,47 @@ function AppContent() {
       void handleSeedBuiltIn();
     }
   }, [user, isBootstrappedAdmin, examsLoading, exams.length, handleSeedBuiltIn]);
+
+  // Ensure existing Firestore exams are mirrored to publicExams for cross-device student access
+  const backfilledPublicIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!user || !isAdmin || examsLoading || exams.length === 0) return;
+    for (const ex of exams) {
+      if (backfilledPublicIdsRef.current.has(ex.id)) continue;
+      backfilledPublicIdsRef.current.add(ex.id);
+      void (async () => {
+        try {
+          const publicRef = doc(db, 'publicExams', ex.id);
+          const publicSnap = await getDoc(publicRef);
+          const payload = buildPublicExamData(ex);
+          if (!publicSnap.exists()) {
+            await setDoc(publicRef, {
+              ...payload,
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+          } else {
+            const cur = publicSnap.data();
+            if (
+              cur.status !== payload.status ||
+              cur.showResultToStudent !== payload.showResultToStudent ||
+              Boolean(cur.showDiscussionToStudent) !== Boolean(payload.showDiscussionToStudent) ||
+              cur.requireToken !== payload.requireToken ||
+              cur.tokenHash !== payload.tokenHash ||
+              cur.title !== payload.title
+            ) {
+              await updateDoc(publicRef, {
+                ...payload,
+                updatedAt: serverTimestamp(),
+              });
+            }
+          }
+        } catch {
+          backfilledPublicIdsRef.current.delete(ex.id);
+        }
+      })();
+    }
+  }, [user, isAdmin, examsLoading, exams]);
 
   // Listen to current signed-in student's own submissions
   useEffect(() => {
@@ -440,28 +551,35 @@ function AppContent() {
           transportMode={activeRunner.transportMode}
           getServerNowMs={getServerNowMs}
           onFinished={(examId, submittedDoc) => {
-            const wasGuest = activeRunner.transportMode === 'guest_server';
+            const wasGuestServer = activeRunner.transportMode === 'guest_server';
             const finishedExam = activeRunner.exam;
             const finishedQuestions = activeRunner.questions;
             setActiveRunner(null);
             setSelectedResultExamId(examId);
-            if (wasGuest && submittedDoc) {
-              setGuestResultBundles((prev) => {
-                const filtered = prev.filter((b) => b.submission.id !== submittedDoc.id);
-                return [
-                  {
-                    submission: submittedDoc,
-                    exam: finishedExam,
-                    questions: finishedExam.showDiscussionToStudent ? finishedQuestions : [],
-                    keys: null,
-                  },
-                  ...filtered,
-                ];
-              });
+            if (!user && submittedDoc) {
               recordGuestSubmissionId(submittedDoc.id);
-              void fetchGuestResults(
-                Array.from(new Set([submittedDoc.id, ...guestSubmissionIds]))
-              );
+              if (wasGuestServer) {
+                setGuestResultBundles((prev) => {
+                  const filtered = prev.filter((b) => b.submission.id !== submittedDoc.id);
+                  return [
+                    {
+                      submission: submittedDoc,
+                      exam: finishedExam,
+                      questions: finishedExam.showDiscussionToStudent ? finishedQuestions : [],
+                      keys: null,
+                    },
+                    ...filtered,
+                  ];
+                });
+                void fetchGuestResults(
+                  Array.from(new Set([submittedDoc.id, ...guestSubmissionIds]))
+                );
+              } else {
+                setGuestFirestoreSubs((prev) => [
+                  submittedDoc,
+                  ...prev.filter((s) => s.id !== submittedDoc.id),
+                ]);
+              }
             }
             setActiveView('results');
           }}
@@ -473,7 +591,7 @@ function AppContent() {
       ) : !user ? (
         activeView === 'results' ? (
           <ResultReviewView
-            submissions={[]}
+            submissions={guestFirestoreSubs}
             examsById={examsById}
             guestBundles={guestResultBundles}
             selectedExamId={selectedResultExamId}
@@ -484,19 +602,21 @@ function AppContent() {
           <StudentEntryPortal
             exams={publicExams}
             loadingExams={publicExamsLoading}
-            onEnterExam={async ({ exam, questions, submission }) => {
+            onEnterExam={async ({ exam, questions, submission, transportMode }) => {
               await syncTime();
               setActiveRunner({
                 exam,
                 questions,
                 submission,
-                transportMode: 'guest_server',
+                transportMode,
               });
             }}
             onViewCompletedResult={(subId, examId) => {
               recordGuestSubmissionId(subId);
               setSelectedResultExamId(examId);
-              void fetchGuestResults(Array.from(new Set([subId, ...guestSubmissionIds])));
+              if (subId.startsWith('local_') || subId.startsWith('guest_')) {
+                void fetchGuestResults(Array.from(new Set([subId, ...guestSubmissionIds])));
+              }
               setActiveView('results');
             }}
             onRecordGuestSubmissionId={recordGuestSubmissionId}

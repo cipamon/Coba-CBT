@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckSquare,
   DatabaseZap,
@@ -25,9 +25,10 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
+import { buildPublicExamData } from '../lib/examToken';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { hydrateQuestionsFromFirestore } from '../lib/firestoreQuestions';
-import { downloadCsvInBrowser } from '../lib/localCbtFallback';
+import { downloadCsvInBrowser, isJsonResponse } from '../lib/localCbtFallback';
 import { evaluateSubmission } from '../lib/scoring';
 import type {
   AnswerKeyBundleDoc,
@@ -117,12 +118,12 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
       const res = await fetch('/api/cbt/teacher/submissions', {
         headers: { Authorization: `Bearer ${idToken}` },
       });
-      if (res.ok) {
+      if (res.ok && isJsonResponse(res)) {
         const data = (await res.json()) as { submissions?: SubmissionDoc[] };
         setGuestSubmissions(data.submissions || []);
       }
     } catch {
-      // ignore transient poll failure
+      // ignore transient poll failure or static hosting 404
     }
   };
 
@@ -287,6 +288,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
         ...patch,
         updatedAt: serverTimestamp(),
       });
+
+      const currentExam = examsById[examId];
+      if (currentExam) {
+        const mergedExam = { ...currentExam, ...patch };
+        const publicPayload = buildPublicExamData(mergedExam);
+        const publicRef = doc(db, 'publicExams', examId);
+        const publicSnap = await getDoc(publicRef);
+        if (publicSnap.exists()) {
+          await updateDoc(publicRef, {
+            ...publicPayload,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(publicRef, {
+            ...publicPayload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
+      }
+
       try {
         const idToken = await auth.currentUser?.getIdToken();
         if (idToken) {
@@ -313,6 +335,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     try {
       const batch = writeBatch(db);
       batch.delete(doc(db, 'exams', examId));
+      batch.delete(doc(db, 'publicExams', examId));
       batch.delete(doc(db, 'examPapers', examId));
       batch.delete(doc(db, 'answerKeys', examId));
       await batch.commit();
@@ -357,7 +380,7 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     }
   };
 
-  const handleAutoGradeExamSubmissions = async (examId: string) => {
+  const handleAutoGradeExamSubmissions = useCallback(async (examId: string) => {
     const targetExam = examsById[examId];
     if (!targetExam) return;
     const targets = firestoreSubmissions.filter(
@@ -399,7 +422,9 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
                 gradedBy: adminUid,
                 gradedAt: serverTimestamp(),
               }
-            : {}),
+            : {
+                gradedBy: 'auto-objective',
+              }),
           updatedAt: serverTimestamp(),
         });
       }
@@ -408,7 +433,27 @@ export const TeacherDashboard: React.FC<TeacherDashboardProps> = ({
     } finally {
       setAutoGradingExamId(null);
     }
-  };
+  }, [adminUid, examsById, firestoreSubmissions]);
+
+  const autoEvaluatedIdsRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    const pendingByExam = new Set<string>();
+    for (const sub of firestoreSubmissions) {
+      if (
+        sub.status === 'submitted' &&
+        sub.gradedBy === '' &&
+        !autoEvaluatedIdsRef.current.has(sub.id)
+      ) {
+        autoEvaluatedIdsRef.current.add(sub.id);
+        pendingByExam.add(sub.examId);
+      }
+    }
+    for (const exId of pendingByExam) {
+      if (examsById[exId]) {
+        void handleAutoGradeExamSubmissions(exId);
+      }
+    }
+  }, [firestoreSubmissions, examsById, handleAutoGradeExamSubmissions]);
 
   const handleExportCsv = async (targetSubs: SubmissionDoc[] = filteredSubmissions) => {
     setExportingCsv(true);

@@ -234,14 +234,8 @@ export const CBTRunner: React.FC<CBTRunnerProps> = ({
         });
       }
       setSyncState('saved');
-    } catch (error) {
-      if (!navigator.onLine) {
-        setSyncState('offline');
-      } else if (transportMode === 'guest_server') {
-        setSyncState('offline');
-      } else {
-        handleFirestoreError(error, OperationType.UPDATE, `submissions/${initialSubmission.id}`);
-      }
+    } catch {
+      setSyncState('offline');
     }
   }, [initialSubmission.id, transportMode, writeLocalBackup]);
 
@@ -345,6 +339,16 @@ export const CBTRunner: React.FC<CBTRunnerProps> = ({
           submittedAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });
+        finalizedSub = {
+          ...initialSubmission,
+          answers: answersRef.current,
+          flaggedQuestions: flaggedRef.current,
+          currentIndex: indexRef.current,
+          violationCount: violationRef.current,
+          status: 'submitted',
+          submittedAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        };
       }
       try {
         localStorage.removeItem(backupKey);

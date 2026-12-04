@@ -68,6 +68,7 @@ export interface ExamMetadata {
   description: string;
   durationMinutes: number;
   token: string;
+  tokenHash?: string;
   requireToken: boolean;
   status: 'draft' | 'published' | 'closed';
   showResultToStudent: boolean;

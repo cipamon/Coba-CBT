@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Plus, Save, Trash2, X } from 'lucide-react';
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { buildPublicExamData } from '../lib/examToken';
 import { auth, db, handleFirestoreError, OperationType } from '../lib/firebase';
 import {
   hydrateQuestionsFromFirestore,
@@ -274,6 +275,7 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
 
     try {
       const examRef = doc(db, 'exams', examId);
+      const publicExamRef = doc(db, 'publicExams', examId);
       const paperRef = doc(db, 'examPapers', examId);
       const keyRef = doc(db, 'answerKeys', examId);
 
@@ -299,13 +301,37 @@ export const TeacherQuestionEditorModal: React.FC<TeacherQuestionEditorModalProp
         updatedAt: serverTimestamp(),
       };
 
+      const effectiveCreatedBy = exam ? exam.createdBy : adminUid;
+      const publicPayload = buildPublicExamData({
+        ...examPayload,
+        createdBy: effectiveCreatedBy,
+      });
+
       if (exam) {
         await updateDoc(examRef, examPayload);
+        const existingPublic = await getDoc(publicExamRef);
+        if (existingPublic.exists()) {
+          await updateDoc(publicExamRef, {
+            ...publicPayload,
+            updatedAt: serverTimestamp(),
+          });
+        } else {
+          await setDoc(publicExamRef, {
+            ...publicPayload,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        }
       } else {
         await setDoc(examRef, {
           ...examPayload,
           createdBy: adminUid,
           createdAt: serverTimestamp(),
+        });
+        await setDoc(publicExamRef, {
+          ...publicPayload,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
         });
       }
 

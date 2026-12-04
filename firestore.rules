@@ -33,6 +33,10 @@ service cloud.firestore {
       return id is string && id.size() >= 1 && id.size() <= 256 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isGuestStudentUid(uid) {
+      return uid is string && uid.size() >= 7 && uid.size() <= 128 && uid.matches('^guest_[a-zA-Z0-9_\\-]+$');
+    }
+
     function isBootstrappedAdmin() {
       return isVerifiedUser() && request.auth.token.email == 'wikwikeuy@gmail.com';
     }
@@ -102,6 +106,42 @@ service cloud.firestore {
         data.description is string && data.description.size() <= 600 &&
         data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 300 &&
         data.token is string && data.token.size() <= 32 &&
+        data.requireToken is bool &&
+        data.status in ['draft', 'published', 'closed'] &&
+        data.showResultToStudent is bool &&
+        (!('showDiscussionToStudent' in data) || data.showDiscussionToStudent is bool) &&
+        data.essayMode in ['written', 'mcq_analysis'] &&
+        data.shuffleQuestions is bool &&
+        data.totalQuestions is int && data.totalQuestions >= 1 && data.totalQuestions <= 100 &&
+        data.maxRawScore is number && data.maxRawScore >= 1 && data.maxRawScore <= 1000 &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicExam(data, examId) {
+      return data.keys().hasAll([
+          'id', 'title', 'subject', 'grade', 'phase', 'academicYear', 'semester',
+          'description', 'durationMinutes', 'tokenHash', 'requireToken', 'status',
+          'showResultToStudent', 'essayMode', 'shuffleQuestions', 'totalQuestions',
+          'maxRawScore', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'subject', 'grade', 'phase', 'academicYear', 'semester',
+          'description', 'durationMinutes', 'tokenHash', 'requireToken', 'status',
+          'showResultToStudent', 'showDiscussionToStudent', 'essayMode', 'shuffleQuestions',
+          'totalQuestions', 'maxRawScore', 'createdBy', 'createdAt', 'updatedAt'
+        ]) &&
+        data.id is string && data.id == examId && isValidId(data.id) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 180 &&
+        data.subject is string && data.subject.size() >= 2 && data.subject.size() <= 80 &&
+        data.grade in ['X', 'XI', 'XII'] &&
+        data.phase is string && data.phase.size() >= 1 && data.phase.size() <= 40 &&
+        data.academicYear is string && data.academicYear.size() >= 4 && data.academicYear.size() <= 30 &&
+        data.semester is string && data.semester.size() >= 1 && data.semester.size() <= 40 &&
+        data.description is string && data.description.size() <= 600 &&
+        data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 300 &&
+        data.tokenHash is string && data.tokenHash.size() <= 64 &&
         data.requireToken is bool &&
         data.status in ['draft', 'published', 'closed'] &&
         data.showResultToStudent is bool &&
@@ -265,12 +305,35 @@ service cloud.firestore {
       allow delete: if isValidId(examId) && isAdmin();
     }
 
+    match /publicExams/{examId} {
+      allow get: if isValidId(examId) && (
+        isAdmin() ||
+        existing().status in ['published', 'closed']
+      );
+      allow list: if isAdmin() || resource.data.status in ['published', 'closed'];
+      allow create: if isValidId(examId) &&
+        isAdmin() &&
+        isValidPublicExam(incoming(), examId) &&
+        (incoming().createdBy == request.auth.uid || isBootstrappedAdmin()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(examId) &&
+        isAdmin() &&
+        isValidPublicExam(incoming(), examId) &&
+        incoming().id == existing().id &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(examId) && isAdmin();
+    }
+
     match /examPapers/{examId} {
       allow get: if isValidId(examId) && (
         isAdmin() ||
+        get(/databases/$(database)/documents/exams/$(examId)).data.status == 'published' ||
         (
-          isVerifiedUser() &&
-          get(/databases/$(database)/documents/exams/$(examId)).data.status == 'published'
+          get(/databases/$(database)/documents/exams/$(examId)).data.status == 'closed' &&
+          get(/databases/$(database)/documents/exams/$(examId)).data.get('showDiscussionToStudent', false) == true
         )
       );
       allow list: if isBootstrappedAdmin();
@@ -293,9 +356,12 @@ service cloud.firestore {
       allow get: if isValidId(examId) && (
         isAdmin() ||
         (
-          isVerifiedUser() &&
+          get(/databases/$(database)/documents/exams/$(examId)).data.showResultToStudent == true &&
           get(/databases/$(database)/documents/exams/$(examId)).data.get('showDiscussionToStudent', false) == true &&
-          get(/databases/$(database)/documents/submissions/$(examId + '_' + request.auth.uid)).data.status in ['submitted', 'graded']
+          (
+            !isSignedIn() ||
+            get(/databases/$(database)/documents/submissions/$(examId + '_' + request.auth.uid)).data.status in ['submitted', 'graded']
+          )
         )
       );
       allow list: if isBootstrappedAdmin();
@@ -317,7 +383,12 @@ service cloud.firestore {
     match /submissions/{submissionId} {
       allow get: if isValidSubmissionId(submissionId) && (
         isAdmin() ||
-        (isVerifiedUser() && existing().studentUid == request.auth.uid)
+        (isVerifiedUser() && existing().studentUid == request.auth.uid) ||
+        (
+          !isSignedIn() &&
+          isGuestStudentUid(existing().studentUid) &&
+          submissionId == (existing().examId + '__' + existing().studentUid)
+        )
       );
       allow list: if isBootstrappedAdmin() || (
         isVerifiedUser() && (
@@ -326,10 +397,19 @@ service cloud.firestore {
         )
       );
       allow create: if isValidSubmissionId(submissionId) &&
-        isVerifiedUser() &&
         isValidSubmission(incoming(), submissionId) &&
-        submissionId == (incoming().examId + '_' + request.auth.uid) &&
-        incoming().studentUid == request.auth.uid &&
+        (
+          (
+            isVerifiedUser() &&
+            submissionId == (incoming().examId + '_' + request.auth.uid) &&
+            incoming().studentUid == request.auth.uid
+          ) ||
+          (
+            !isSignedIn() &&
+            isGuestStudentUid(incoming().studentUid) &&
+            submissionId == (incoming().examId + '__' + incoming().studentUid)
+          )
+        ) &&
         incoming().status == 'in_progress' &&
         !('submittedAt' in incoming()) &&
         !('gradedAt' in incoming()) &&
@@ -347,7 +427,6 @@ service cloud.firestore {
         get(/databases/$(database)/documents/exams/$(incoming().examId)).data.createdBy == incoming().examOwnerUid;
 
       allow update: if isValidSubmissionId(submissionId) &&
-        isVerifiedUser() &&
         isValidSubmission(incoming(), submissionId) &&
         incoming().id == existing().id &&
         incoming().examId == existing().examId &&
@@ -358,7 +437,14 @@ service cloud.firestore {
         incoming().updatedAt == request.time && (
           isAdmin() ||
           (
-            existing().studentUid == request.auth.uid &&
+            (
+              (isVerifiedUser() && existing().studentUid == request.auth.uid) ||
+              (
+                !isSignedIn() &&
+                isGuestStudentUid(existing().studentUid) &&
+                submissionId == (existing().examId + '__' + existing().studentUid)
+              )
+            ) &&
             existing().status == 'in_progress' && (
               // Action 1: Auto-save progress while taking exam
               (

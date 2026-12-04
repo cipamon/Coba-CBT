@@ -1,4 +1,5 @@
 import { doc, getDoc, serverTimestamp, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { buildPublicExamData } from '../lib/examToken';
 import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { serializeQuestionsForFirestore } from '../lib/firestoreQuestions';
 import type { AnswerKeyEntry, CBTQuestion, GradeLevel } from '../types/cbt';
@@ -40,11 +41,16 @@ export const BUILT_IN_EXAMS: BuiltInExamSeed[] = [
 export async function seedBuiltInExamsToFirestore(adminUid: string): Promise<void> {
   for (const bundle of BUILT_IN_EXAMS) {
     const examRef = doc(db, 'exams', bundle.meta.id);
+    const publicExamRef = doc(db, 'publicExams', bundle.meta.id);
     const paperRef = doc(db, 'examPapers', bundle.meta.id);
     const keyRef = doc(db, 'answerKeys', bundle.meta.id);
 
     try {
       const existingExam = await getDoc(examRef);
+      const effectiveCreatedBy = existingExam.exists()
+        ? (existingExam.data().createdBy as string) || adminUid
+        : adminUid;
+
       if (existingExam.exists()) {
         await updateDoc(examRef, {
           ...bundle.meta,
@@ -54,6 +60,24 @@ export async function seedBuiltInExamsToFirestore(adminUid: string): Promise<voi
         await setDoc(examRef, {
           ...bundle.meta,
           createdBy: adminUid,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      }
+
+      const publicPayload = buildPublicExamData({
+        ...bundle.meta,
+        createdBy: effectiveCreatedBy,
+      });
+      const existingPublic = await getDoc(publicExamRef);
+      if (existingPublic.exists()) {
+        await updateDoc(publicExamRef, {
+          ...publicPayload,
+          updatedAt: serverTimestamp(),
+        });
+      } else {
+        await setDoc(publicExamRef, {
+          ...publicPayload,
           createdAt: serverTimestamp(),
           updatedAt: serverTimestamp(),
         });

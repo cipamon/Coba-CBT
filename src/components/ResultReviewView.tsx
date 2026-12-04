@@ -9,7 +9,8 @@ import {
   MessageSquareText,
 } from 'lucide-react';
 import { doc, getDoc } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { BUILT_IN_EXAMS } from '../data/seedExams';
+import { db } from '../lib/firebase';
 import { hydrateQuestionsFromFirestore } from '../lib/firestoreQuestions';
 import { isJsonResponse, localComputeScorePreview } from '../lib/localCbtFallback';
 import { evaluateSubmission, type SubmissionScoreSummary } from '../lib/scoring';
@@ -85,21 +86,53 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
   const firestoreSubs = submissions.filter(
     (s) => s.status === 'submitted' || s.status === 'graded'
   );
-  const rawSubs =
-    guestBundles.length > 0 && firestoreSubs.length === 0
-      ? guestBundles.map((b) => b.submission)
-      : firestoreSubs;
-  const allSubs = Array.from(
-    new Map(rawSubs.map((s) => [s.id, s])).values()
-  );
+  const mergedMap = new Map<string, SubmissionDoc>();
+  for (const b of guestBundles) {
+    if (b.submission.status === 'submitted' || b.submission.status === 'graded') {
+      mergedMap.set(b.submission.id, b.submission);
+    }
+  }
+  for (const s of firestoreSubs) {
+    mergedMap.set(s.id, s);
+  }
+  const allSubs = Array.from(mergedMap.values());
 
   const activeSub =
     allSubs.find((s) => s.examId === selectedExamId) || allSubs[0] || null;
   const guestMatch = activeSub
     ? guestBundles.find((b) => b.submission.id === activeSub.id)
     : undefined;
-  const activeExam =
-    guestMatch?.exam || (activeSub ? examsById[activeSub.examId] : undefined);
+  const builtInFallbackExam = activeSub
+    ? BUILT_IN_EXAMS.find((b) => b.meta.id === activeSub.examId)?.meta
+    : undefined;
+  const activeExam: ExamMetadata | undefined =
+    (activeSub ? examsById[activeSub.examId] : undefined) ||
+    guestMatch?.exam ||
+    (activeSub && builtInFallbackExam
+      ? { ...builtInFallbackExam, createdBy: 'built-in-seed' }
+      : activeSub
+        ? {
+            id: activeSub.examId,
+            title: activeSub.examTitle,
+            subject: 'Sejarah',
+            grade: activeSub.examGrade,
+            phase: '-',
+            academicYear: '-',
+            semester: '-',
+            description: '',
+            durationMinutes: 90,
+            token: '',
+            requireToken: false,
+            status: 'closed',
+            showResultToStudent: true,
+            showDiscussionToStudent: false,
+            essayMode: activeSub.essayMax > 0 ? 'written' : 'mcq_analysis',
+            shuffleQuestions: false,
+            totalQuestions: 40,
+            maxRawScore: (activeSub.objectiveMax || 0) + (activeSub.essayMax || 0),
+            createdBy: activeSub.examOwnerUid,
+          }
+        : undefined);
 
   const showResult = activeExam ? activeExam.showResultToStudent !== false : true;
   const showDiscussion = showResult && Boolean(activeExam?.showDiscussionToStudent);
@@ -119,18 +152,14 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
       return;
     }
 
-    if (guestMatch) {
+    if (guestMatch && guestMatch.questions.length > 0 && guestMatch.keys) {
       if (showDiscussion) {
-        setQuestions(guestMatch.questions || []);
-        setKeysDoc(
-          guestMatch.keys
-            ? {
-                examId: activeExam.id,
-                keys: guestMatch.keys,
-                updatedBy: 'server',
-              }
-            : null
-        );
+        setQuestions(guestMatch.questions);
+        setKeysDoc({
+          examId: activeExam.id,
+          keys: guestMatch.keys,
+          updatedBy: 'server',
+        });
       } else {
         setQuestions([]);
         setKeysDoc(null);
@@ -192,15 +221,39 @@ export const ResultReviewView: React.FC<ResultReviewViewProps> = ({
         } catch {
           paperQuestions = [];
         }
+        if (paperQuestions.length === 0) {
+          const builtIn = BUILT_IN_EXAMS.find((b) => b.meta.id === activeExam.id);
+          if (builtIn) paperQuestions = builtIn.questions;
+        }
 
-        const keySnap = await getDoc(doc(db, 'answerKeys', activeExam.id));
+        let loadedKeys: AnswerKeyBundleDoc | null = null;
+        try {
+          const keySnap = await getDoc(doc(db, 'answerKeys', activeExam.id));
+          if (keySnap.exists()) {
+            loadedKeys = keySnap.data() as AnswerKeyBundleDoc;
+          }
+        } catch {
+          loadedKeys = null;
+        }
+        if (!loadedKeys) {
+          const builtIn = BUILT_IN_EXAMS.find((b) => b.meta.id === activeExam.id);
+          if (builtIn) {
+            loadedKeys = {
+              examId: activeExam.id,
+              keys: builtIn.keys,
+              updatedBy: 'built-in-seed',
+            };
+          }
+        }
+
         if (!cancelled) {
           setQuestions(paperQuestions);
-          setKeysDoc(keySnap.exists() ? (keySnap.data() as AnswerKeyBundleDoc) : null);
+          setKeysDoc(loadedKeys);
         }
-      } catch (error) {
+      } catch {
         if (!cancelled) {
-          handleFirestoreError(error, OperationType.GET, `answerKeys/${activeExam.id}`);
+          setQuestions([]);
+          setKeysDoc(null);
         }
       } finally {
         if (!cancelled) setLoadingDetail(false);

@@ -1,4 +1,5 @@
 import { BUILT_IN_EXAMS } from '../data/seedExams';
+import { hashExamToken } from './examToken';
 import { evaluateSubmission } from './scoring';
 import type {
   AnswerKeyEntry,
@@ -47,6 +48,7 @@ function getBuiltInMetaList(): ExamMetadata[] {
   const nowIso = new Date().toISOString();
   return BUILT_IN_EXAMS.map((b) => ({
     ...b.meta,
+    tokenHash: hashExamToken(b.meta.id, b.meta.token),
     createdBy: 'built-in-seed',
     createdAt: nowIso,
     updatedAt: nowIso,

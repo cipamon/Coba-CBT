@@ -10,10 +10,16 @@ import {
   Play,
   User,
 } from 'lucide-react';
+import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { BUILT_IN_EXAMS } from '../data/seedExams';
+import { buildGuestIdentity, hashExamToken } from '../lib/examToken';
+import { db } from '../lib/firebase';
+import { hydrateQuestionsFromFirestore } from '../lib/firestoreQuestions';
 import { isJsonResponse, localStartOrResumeSession } from '../lib/localCbtFallback';
 import type {
   CBTQuestion,
   ExamMetadata,
+  ExamPaperDoc,
   GradeLevel,
   SubmissionDoc,
 } from '../types/cbt';
@@ -34,6 +40,7 @@ interface StudentEntryPortalProps {
     exam: ExamMetadata;
     questions: CBTQuestion[];
     submission: SubmissionDoc;
+    transportMode: 'firestore' | 'guest_server';
   }) => void;
   onViewCompletedResult: (submissionId: string, examId: string) => void;
   onRecordGuestSubmissionId: (submissionId: string) => void;
@@ -179,7 +186,61 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
     }
 
     setSubmitting(true);
-    const useLocalFallback = () => {
+    const useLocalOrServerFallback = async () => {
+      try {
+        const res = await fetch('/api/cbt/session/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            examId: selectedExam.id,
+            studentName: studentName.trim(),
+            studentKelas,
+            studentRombel: studentRombel.trim(),
+            noAbsen: noAbsen.trim(),
+            token: tokenInput.trim(),
+          }),
+        });
+
+        if (isJsonResponse(res)) {
+          const data = (await res.json()) as {
+            error?: string;
+            alreadyCompleted?: boolean;
+            submission?: SubmissionDoc;
+            exam?: ExamMetadata;
+            questions?: CBTQuestion[];
+          };
+
+          if (!res.ok) {
+            setErrorMsg(data.error || 'Gagal memulai sesi ujian.');
+            return;
+          }
+          if (!data.submission || !data.exam) {
+            setErrorMsg('Data sesi tidak lengkap dari server.');
+            return;
+          }
+
+          onRecordGuestSubmissionId(data.submission.id);
+          if (data.alreadyCompleted) {
+            setAlreadyDoneInfo({
+              submissionId: data.submission.id,
+              examId: data.exam.id,
+              examTitle: data.exam.title,
+            });
+            return;
+          }
+
+          onEnterExam({
+            exam: data.exam,
+            questions: data.questions || [],
+            submission: data.submission,
+            transportMode: 'guest_server',
+          });
+          return;
+        }
+      } catch {
+        // Ignore and use static built-in fallback
+      }
+
       const localRes = localStartOrResumeSession({
         examId: selectedExam.id,
         studentName: studentName.trim(),
@@ -205,64 +266,148 @@ export const StudentEntryPortal: React.FC<StudentEntryPortalProps> = ({
         exam: localRes.exam,
         questions: localRes.questions,
         submission: localRes.submission,
+        transportMode: 'guest_server',
       });
     };
 
     try {
-      const res = await fetch('/api/cbt/session/start', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
+      const canUseFirestore =
+        Boolean(selectedExam.createdBy) && selectedExam.createdBy !== 'built-in-seed';
+
+      if (canUseFirestore) {
+        const identity = buildGuestIdentity({
           examId: selectedExam.id,
-          studentName: studentName.trim(),
           studentKelas,
-          studentRombel: studentRombel.trim(),
-          noAbsen: noAbsen.trim(),
-          token: tokenInput.trim(),
-        }),
-      });
+          studentRombel,
+          noAbsen,
+          studentName,
+        });
+        const subRef = doc(db, 'submissions', identity.submissionId);
+        const existingSnap = await getDoc(subRef);
 
-      if (!isJsonResponse(res)) {
-        useLocalFallback();
-        return;
-      }
+        if (existingSnap.exists()) {
+          const existingSub = existingSnap.data() as SubmissionDoc;
+          onRecordGuestSubmissionId(existingSub.id);
 
-      const data = (await res.json()) as {
-        error?: string;
-        alreadyCompleted?: boolean;
-        submission?: SubmissionDoc;
-        exam?: ExamMetadata;
-        questions?: CBTQuestion[];
-      };
+          if (existingSub.status !== 'in_progress') {
+            setAlreadyDoneInfo({
+              submissionId: existingSub.id,
+              examId: selectedExam.id,
+              examTitle: selectedExam.title,
+            });
+            return;
+          }
 
-      if (!res.ok) {
-        setErrorMsg(data.error || 'Gagal memulai sesi ujian.');
-        return;
-      }
+          const paperSnap = await getDoc(doc(db, 'examPapers', selectedExam.id));
+          const builtInPaper = BUILT_IN_EXAMS.find((b) => b.meta.id === selectedExam.id);
+          const questions = paperSnap.exists()
+            ? hydrateQuestionsFromFirestore((paperSnap.data() as ExamPaperDoc).questions || [])
+            : builtInPaper?.questions || [];
 
-      if (!data.submission || !data.exam) {
-        setErrorMsg('Data sesi tidak lengkap dari server.');
-        return;
-      }
+          if (questions.length === 0) {
+            setErrorMsg('Naskah soal belum tersedia di server.');
+            return;
+          }
 
-      onRecordGuestSubmissionId(data.submission.id);
+          onEnterExam({
+            exam: selectedExam,
+            questions,
+            submission: existingSub,
+            transportMode: 'firestore',
+          });
+          return;
+        }
 
-      if (data.alreadyCompleted) {
-        setAlreadyDoneInfo({
-          submissionId: data.submission.id,
-          examId: data.exam.id,
-          examTitle: data.exam.title,
+        if (selectedExam.requireToken) {
+          const expectedHash =
+            selectedExam.tokenHash ||
+            (selectedExam.token ? hashExamToken(selectedExam.id, selectedExam.token) : '');
+          const providedHash = hashExamToken(selectedExam.id, tokenInput);
+          if (expectedHash && providedHash !== expectedHash) {
+            setErrorMsg(
+              'Kode token ujian tidak cocok. Periksa kembali token dari guru/pengawas.'
+            );
+            return;
+          }
+        }
+
+        const paperSnap = await getDoc(doc(db, 'examPapers', selectedExam.id));
+        const builtInPaper = BUILT_IN_EXAMS.find((b) => b.meta.id === selectedExam.id);
+        const questions = paperSnap.exists()
+          ? hydrateQuestionsFromFirestore((paperSnap.data() as ExamPaperDoc).questions || [])
+          : builtInPaper?.questions || [];
+
+        if (questions.length === 0) {
+          setErrorMsg('Naskah soal belum tersedia di server.');
+          return;
+        }
+
+        const objectiveMax = questions
+          .filter(
+            (q) =>
+              q.type !== 'URAIAN' ||
+              (selectedExam.essayMode === 'mcq_analysis' &&
+                q.options &&
+                q.options.length > 0)
+          )
+          .reduce((acc, q) => acc + (q.maxScore || 2), 0);
+        const essayMax = questions
+          .filter(
+            (q) =>
+              q.type === 'URAIAN' &&
+              (selectedExam.essayMode === 'written' || !q.options || q.options.length === 0)
+          )
+          .reduce((acc, q) => acc + (q.maxScore || 10), 0);
+
+        const endTimeMs = Date.now() + selectedExam.durationMinutes * 60 * 1000;
+        const payload = {
+          id: identity.submissionId,
+          examId: selectedExam.id,
+          examOwnerUid: selectedExam.createdBy,
+          examTitle: selectedExam.title.slice(0, 180),
+          examGrade: selectedExam.grade,
+          studentUid: identity.studentUid,
+          studentName: identity.cleanName,
+          studentNisn: `Absen ${identity.cleanAbsen}`.slice(0, 32),
+          studentKelas: identity.kelasLabel.slice(0, 40),
+          status: 'in_progress' as const,
+          answers: {},
+          flaggedQuestions: [],
+          currentIndex: 0,
+          violationCount: 0,
+          endTimeMs,
+          objectiveScore: 0,
+          objectiveMax,
+          essayScores: {},
+          essayFeedback: {},
+          essayMax,
+          totalScore: 0,
+          percentageScore: 0,
+          gradedBy: '',
+          startedAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        };
+
+        await setDoc(subRef, payload);
+        onRecordGuestSubmissionId(identity.submissionId);
+        onEnterExam({
+          exam: selectedExam,
+          questions,
+          submission: {
+            ...payload,
+            startedAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+          },
+          transportMode: 'firestore',
         });
         return;
       }
 
-      onEnterExam({
-        exam: data.exam,
-        questions: data.questions || [],
-        submission: data.submission,
-      });
+      await useLocalOrServerFallback();
     } catch {
-      useLocalFallback();
+      await useLocalOrServerFallback();
     } finally {
       setSubmitting(false);
     }
